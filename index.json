@@ -17,6 +17,23 @@
       "targets": "verified wasm artifact sha256 bd75c44b99397c235aa85ea6b5062bf199d20eacbd298eb240f1512e4b4506 proven equivalent the pinned reference c46f40c59d9cf5aa6b39c077c1e49808393babb1f363a8137ec741bab587ef66 ratchet bricks with proved_sockets maximize",
       "status": "credited",
       "points": "325",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "800",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "800",
+        "problem": "verified-wasm",
+        "returned_points": "160",
+        "total_award_budgets": "10850",
+        "total_awarded": "10850",
+        "total_impact_points": "0",
+        "total_initial_points": "10850",
+        "total_note_points": "0",
+        "total_reserved_points": "0",
+        "total_returned_points": "2170",
+        "transferable": false
+      },
       "awardBudget": "325",
       "initialPaid": "260",
       "impactReserve": "65",
@@ -37,9 +54,9 @@
       ],
       "report": "reports/pr-80-7868b125a147-d320158a9ac2.json",
       "run": "https://github.com/MuncleUscles/verified-wasm/actions/runs/51075305302",
-      "updatedAt": "2026-12-22T14:40:21.422Z",
+      "updatedAt": "2026-12-22T14:40:24.739Z",
       "commentId": 7953592821,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-76-88a2a617e22a-e1605214b952",
