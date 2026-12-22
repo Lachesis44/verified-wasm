@@ -12,17 +12,19 @@
       "policy": "f6b0c82f60e06504251b6e0adca7cb414dad980a79a22af14532c69c284dc306",
       "protocolCommit": "ad5f0fa6b066e4d62911d3eb0a3ec655e5f7fd72",
       "title": "Submission PR #44",
-      "status": "verifying",
+      "status": "invalid",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-44-024414601d7c-77f8ba0bee73.json",
       "run": "https://github.com/MuncleUscles/verified-wasm/actions/runs/51030140207",
-      "updatedAt": "2026-12-22T10:55:36.567Z",
+      "updatedAt": "2026-12-22T11:11:44.687Z",
       "commentId": 7947367923,
       "githubAuthorId": 166344545,
       "prCreatedAt": "2026-12-22T08:13:23Z",
-      "needsResume": true
+      "failureKind": "state",
+      "needsResume": false,
+      "decidedAt": "2026-12-22T11:11:44.687Z"
     },
     {
       "id": "pr-48-832f2b630781-fc553334e497",
