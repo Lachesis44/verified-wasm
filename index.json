@@ -2,6 +2,33 @@
   "version": 1,
   "entries": [
     {
+      "id": "pr-71-e11bc48b9709-bd4ba538732b",
+      "contract": "0xcE170D24C9CfCfE2078e1b32fa286121d199Bbc8",
+      "chainId": 61999,
+      "repository": "MuncleUscles/verified-wasm",
+      "pr": 71,
+      "head": "e11bc48b9709789e9d8e0ce7bbcfcaaf31e6e157",
+      "wallet": "0x03799f7f0536222Cbbad2C861135a46553e3601f",
+      "policy": "f6b0c82f60e06504251b6e0adca7cb414dad980a79a22af14532c69c284dc306",
+      "protocolCommit": "ad5f0fa6b066e4d62911d3eb0a3ec655e5f7fd72",
+      "evidenceKind": "ratchet",
+      "verification": "verified",
+      "title": "Prove Wasm magic/version header, section framing, and section ordering (s1-magic-version + s1-section-framing + s1-section-ordering bundle, 23 -> 26)",
+      "targets": "verified wasm artifact sha256 b84bdeeafa8d3153553df21cc8a073ceda859178d88ff6783e831879c39a524d proven equivalent the pinned reference c46f40c59d9cf5aa6b39c077c1e49808393babb1f363a8137ec741bab587ef66 ratchet bricks with proved_sockets",
+      "status": "provisional",
+      "points": "0",
+      "impact": null,
+      "dependencies": [
+        "pr-51-d1d0422da7b7-c8b36ea8f5a0",
+        "pr-45-5fb3197c52b6-319ddfd623f7"
+      ],
+      "report": "reports/pr-71-e11bc48b9709-bd4ba538732b.json",
+      "run": "https://github.com/MuncleUscles/verified-wasm/actions/runs/51070299674",
+      "updatedAt": "2026-12-22T14:22:48.954Z",
+      "commentId": 7953077504,
+      "needsResume": true
+    },
+    {
       "id": "pr-68-99100dc1242c-aaa59ef89da6",
       "contract": "0xcE170D24C9CfCfE2078e1b32fa286121d199Bbc8",
       "chainId": 61999,
@@ -55,33 +82,6 @@
       "updatedAt": "2026-12-22T14:22:37.838Z",
       "commentId": 7952831749,
       "needsResume": false
-    },
-    {
-      "id": "pr-71-e11bc48b9709-bd4ba538732b",
-      "contract": "0xcE170D24C9CfCfE2078e1b32fa286121d199Bbc8",
-      "chainId": 61999,
-      "repository": "MuncleUscles/verified-wasm",
-      "pr": 71,
-      "head": "e11bc48b9709789e9d8e0ce7bbcfcaaf31e6e157",
-      "wallet": "0x03799f7f0536222Cbbad2C861135a46553e3601f",
-      "policy": "f6b0c82f60e06504251b6e0adca7cb414dad980a79a22af14532c69c284dc306",
-      "protocolCommit": "ad5f0fa6b066e4d62911d3eb0a3ec655e5f7fd72",
-      "evidenceKind": "ratchet",
-      "verification": "verified",
-      "title": "Prove Wasm magic/version header, section framing, and section ordering (s1-magic-version + s1-section-framing + s1-section-ordering bundle, 23 -> 26)",
-      "targets": "verified wasm artifact sha256 b84bdeeafa8d3153553df21cc8a073ceda859178d88ff6783e831879c39a524d proven equivalent the pinned reference c46f40c59d9cf5aa6b39c077c1e49808393babb1f363a8137ec741bab587ef66 ratchet bricks with proved_sockets",
-      "status": "provisional",
-      "points": "0",
-      "impact": null,
-      "dependencies": [
-        "pr-51-d1d0422da7b7-c8b36ea8f5a0",
-        "pr-45-5fb3197c52b6-319ddfd623f7"
-      ],
-      "report": "reports/pr-71-e11bc48b9709-bd4ba538732b.json",
-      "run": "https://github.com/MuncleUscles/verified-wasm/actions/runs/51070299674",
-      "updatedAt": "2026-12-22T14:18:53.243Z",
-      "commentId": 7953077504,
-      "needsResume": true
     },
     {
       "id": "pr-60-cdd8c8be0104-dcfefbb8bf29",
