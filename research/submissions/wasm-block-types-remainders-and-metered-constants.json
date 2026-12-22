@@ -1,0 +1,143 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Prove block-type indices, signed i32 remainder and metered x86 constants",
+  "claim": "This package connects three more live paths to their specifications. Block, loop and if now accept nonnegative signed 33-bit type indices through 2^32−1, separate from the one-byte empty and value tags. A successful decode returns the exact next cursor. Signed i32 remainder traps on a zero divisor and returns zero for every dividend at divisor minus one. The integer constant lowerings emit a linked fuel check, move the immediate into a register and push it onto the scratch stack. The proof relates this sequence to the frozen Wasm step for both integer widths.",
+  "novelty": "The signed-index parser reuses the bounded magnitude proof with one additional data bit. It distinguishes an out-of-range lookup from an invalid byte sequence. The signed remainder proof reuses the x86 minus-one identity in the interpreter and relates a successful quotient and remainder to the original dividend. For constants, a continuation lemma connects the successful fuel charge to the next instructions in the same linked code image. The final state retains earlier operand values, records the decremented fuel and contains the zero-extended i32 or exact i64 value at the new slot. The zero-fuel path reaches the linked trap pad without charging or pushing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/27",
+      "relationship": "pao2c1 proposed a signed remainder contract in this closed PR. We prove the all-ones case using the JIT remainder rule and derive the quotient identity from the accepted division proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/136",
+      "relationship": "Mojtabaa09 presented earlier block-type and signed remainder proofs. We developed these independently, using a bounded signed-magnitude parser for the type-index arm and the all-ones divisor shortcut in the interpreter."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/18",
+      "relationship": "evgk proved the signed 64-bit division and remainder socket. Its arithmetic lemmas inform the signed interpretation here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/36",
+      "relationship": "Lord-Bogdanoff contributed the unsigned 32-bit remainder. We preserve that operation and the original author entry. The signed case also needs a separate treatment of minus one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/172",
+      "relationship": "PowerVANO independently submitted the signed 32-bit remainder. Our path handles minus one uniformly for all dividends and includes a paired quotient and remainder theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/173",
+      "relationship": "Extend the signed magnitude reader and retain all 90 proved entries, including the nine integrated from #158."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/80",
+      "relationship": "Reuse the all-ones divisor identity in DivRemChunks and apply the DivRem load and step rules to emitted constant code."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/20",
+      "relationship": "Use I32DivS and the SignedDivision and SignedRemainder lemmas to relate both word-level operations to signed integers."
+    }
+  ],
+  "research_direction": "Link exact signed decoding and arithmetic to metered x86 code that preserves the observable operand stack.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/173",
+        "title": "Signed 64-bit LEB and cumulative scalar runtime",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Extend the signed magnitude reader and retain all 90 proved entries, including the nine integrated from #158.",
+        "priority_evidence": "Credited as pr-173-33a6dc902380-67d398b92365 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/166",
+        "title": "Bounded sections, calls and typed lowerings",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Compose the linked fuel check and scratch-stack push from #166 with a live register move.",
+        "priority_evidence": "Credited as pr-166-8b551ba54ce9-27cbb75ca8b8 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/80",
+        "title": "Integer quotient and remainder lowering",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Reuse the all-ones divisor identity in DivRemChunks and apply the DivRem load and step rules to emitted constant code.",
+        "priority_evidence": "Credited as pr-80-7868b125a147-d320158a9ac2 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/20",
+        "title": "Signed 32-bit division",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "Use I32DivS and the SignedDivision and SignedRemainder lemmas to relate both word-level operations to signed integers.",
+        "priority_evidence": "Credited as pr-20-8f21f0442c2b-ac24ad9ae6ab before this submission."
+      }
+    ],
+    "discovery_basis": "We reviewed credited manifests and open proposals, identified adjacent signed integer and immediate operations, and worked from the credited runtime. The older attempts in #27 and #136 establish prior work on two of these tasks. The implementations here use existing checked arithmetic, byte-view and x86 continuation arguments. The cumulative manifest retains the authors and royalty chains for prior entries."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-bricks-180",
+    "artifact_path": "research/artifacts/wasm-block-types-remainders-and-metered-constants.json",
+    "reproduce": "Run pnp check research/submissions/wasm-block-types-remainders-and-metered-constants.json and pnp preflight PR_NUMBER --wait. In the extracted tree run python3 verifier/verify_submission.py --mode auto --cumulative-ratchet --metric-backend cachegrind --fuzz-count 10000. Inspect BlockType, RemI32S, ConstMov, ConstPayload, FuelRun and LowerConst. Check the live block, loop and if validation cases, the remainder arm in the interpreter and both integer constant arms in the JIT."
+  },
+  "dependencies": [
+    {
+      "id": "pr-173-33a6dc902380-67d398b92365",
+      "use": "Extend the signed magnitude reader and retain all 90 proved entries, including the nine integrated from #158.",
+      "importance": "The same bounded suffix calculation now handles the extra signed bit in a block-type index. The old sign operations and bulk-memory proofs remain in place."
+    },
+    {
+      "id": "pr-166-8b551ba54ce9-27cbb75ca8b8",
+      "use": "Compose the linked fuel check and scratch-stack push from #166 with a live register move.",
+      "importance": "The charged state supplies a starting point for the immediate move. The proof must also carry the previous stack through the fuel write."
+    },
+    {
+      "id": "pr-80-7868b125a147-d320158a9ac2",
+      "use": "Reuse the all-ones divisor identity in DivRemChunks and apply the DivRem load and step rules to emitted constant code.",
+      "importance": "This proves zero remainder even when a signed division with the same operands would overflow."
+    },
+    {
+      "id": "pr-20-8f21f0442c2b-ac24ad9ae6ab",
+      "use": "Use I32DivS and the SignedDivision and SignedRemainder lemmas to relate both word-level operations to signed integers.",
+      "importance": "The paired theorem connects successful quotient and remainder results to the same mathematical operands."
+    },
+    {
+      "id": "pr-8-2ceca27efe4d-c500f3fe97ae",
+      "use": "Apply the StartSection end-of-input result to the block-type tag read.",
+      "importance": "It distinguishes a missing first byte from an immediate that starts a multi-byte field."
+    },
+    {
+      "id": "pr-66-aebfc0a05544-e7b4ae8e1a38",
+      "use": "Use Prefix to connect the absolute input cursor to the unconsumed portion of the frozen byte list.",
+      "importance": "The resulting cursor is part of the block-type contract for both single-byte tags and signed type indices."
+    },
+    {
+      "id": "pr-42-2d69fd4a395a-8b3e9156e6a0",
+      "use": "Retain the little-endian encoder and byte equalities used by the x86 code image.",
+      "importance": "The linked execution theorem needs the emitted immediate to represent the exact payload, including high bits."
+    },
+    {
+      "id": "pr-152-512dde83f334-9b10fb3d6f8e",
+      "use": "Reuse the function-type views when resolving a signed index against a type section.",
+      "importance": "The decoder distinguishes an unbound but well-formed index from a malformed encoding and maps each bound index to its stored signature."
+    }
+  ],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars directed the research. Codex and subagents developed the block-type, signed remainder and metered constant proofs, connected them to the live code paths and compared the native builds against independent models. Original implementations and royalty records are retained for all carried sockets.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Parallel Rattle and AnTT proofs, independent models and native replay"
+    },
+    "wallet": "0x9749f3ae9865a4723105D4c518696aF6397A6067"
+  },
+  "limitations": "The block-type result covers the value types present in the frozen syntax. Reference types, the multi-value execution path and SIMD execution are outside this result. The grammar uses a single literal byte for the empty tag. V8 also accepts four padded negative spellings that the strict validator rejects. The quotient identity assumes both operations succeed, so the signed division overflow case is separate. Constant lowering assumes an empty register cache, valid sandbox, room for the next aligned stack slot, nonoverlapping context and operand storage and a reachable forward trap pad within the stated offset bounds. The out-of-fuel simulation ends at the trap pad entry. Whole-function control flow, trap handling and end-to-end performance remain outside the proof."
+}
