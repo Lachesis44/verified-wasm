@@ -39,7 +39,7 @@ cc -std=c11 app.c -Iinclude -Llib -lverified_wasm -Wl,-rpath,'$ORIGIN/lib' -o ap
 ## 2. 3-Layer Perpetual Proof & Speed Swarm (`runs on pnp.fun`)
 
 - Layer 1 (`Build Def` · `--mode def`): 180 sealed subset & stub socket contracts + `OPEN_DEF` W3C extension lane (`proposals/<brick-id>/def.json` + `.antt` + `.wast`), earning 20% (`2,000 bps`) downstream royalties.
-- Layer 2 (`Build Impl` · `--mode full`): Dissolve `164` open `UNVERIFIED_STUB` sockets (`4/180` proved today = `2.2%`), auto-promoting each to Layer 3 `OPEN_OPTIMISE`.
+- Layer 2 (`Build Impl` · `--mode full`): Dissolve `164` open `UNVERIFIED_STUB` sockets (`4/180` proved today = `2.2%`), auto-promoting each to Layer 3 `OPEN_OPTIMISE`. Multi-socket family bundling (`+2..+4` sockets in 1 PR) is supported and required when proving routine width/opcode siblings of an already-credited brick (cite upstream `pr-...` record IDs in `dependencies` so 20% royalties flow instead of triggering `ResearchV6` parameter-substitution rejection; put new `.rt` helpers in dedicated `crates/verified_wasm_core/src/<family>.rt` submodules to keep `interp.rt`/`jit.rt` below `1,050` LOC).
 - Layer 3 (`Optimise` · `--mode optimise`): `16` live open speed ratchets (`4` proved-socket + `12` Stage-4 architectural) competing to lower the 9-workload Valgrind Cachegrind Universal Score `S = (mean_9 + worst_9) // 2` (`Day-0 S = 34514`, `mean_9 = 28472`, `worst_9 = 40557` on `simd_v128_kernel`, `min_step_delta = 250`, per-workload regression cap `<= +20%`):
   - `Step (-2% · 1.0x)` <= `33823`
   - `Leap (-6% · 2.0x)` <= `32443`
