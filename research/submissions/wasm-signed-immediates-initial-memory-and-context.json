@@ -1,0 +1,143 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Prove signed immediates, type tables, initialized memory reads and VM context offsets",
+  "claim": "The package combines 56 proved sockets from #134, six credited x86 encoders from #103 and five new contracts, for 67 sockets. Given a valid cursor, decode_s32_leb either rejects the encoding or returns the signed value and the next cursor, which identifies the unread suffix. Given start ≤ end ≤ input length, decode_type_section consumes exactly a bounded section of scalar signatures with at most one result each or fails. Initialization constructs the linear memory from the page minimum and the ordered active data segments. On OutOfBoundsMemory, allocation_error establishes a cap violation or exhibits the first segment that does not fit. The i32 load recovers a successful prior store even when the instructions split their effective address differently. It also recovers a four-byte slice of an earlier active segment if later segments leave that window alone. A read past the initial memory end traps. The context proof relates all ten field offsets to the corresponding 64-bit model reads. The JIT uses typed displacements for loads into RAX of fuel, memory length, call depth and trap code.",
+  "novelty": "The signed reader uses two mutually exclusive 31-bit views. Complementing the payload in the negative view turns the padding test into the same bounded magnitude check for both signs. The signature decoder divides the declared element count, carries the exact remainder and appends a result only when its whole encoding succeeds. A continuation over data segments describes left-to-right writes and failure. The implementation splits the copy and the segment sequence into balanced subcalls, so the proof must reconstruct the same byte image on success and a first failing range on segment error. InitLoads then applies the image theorem to exec_i32_load, including overlapping writes outside a surviving window. A separate readback result uses equality of the widened address sums before narrowing. The VM context proof connects all ten signed offsets to the encoded displacement, distinguishes fields and bounds every slot in the 80-byte layout. The integrated JIT keeps the earlier linked branch paths when instruction lengths change.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/134",
+      "relationship": "Our earlier code provides typed memory operands, the width-specific operations, state transitions and linked branches. We extend its decoder and use the store and address contracts to derive a new readback result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/103",
+      "relationship": "The six encoder entries are the credited work of disturbing. The encoding proofs use the earlier work in pr-22-1f2f1437e3ba-bcd689429168 and pr-42-2d69fd4a395a-8b3e9156e6a0. This merge retains the typed VM context and the existing branch patcher."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/136",
+      "relationship": "The public socket manifest at 5c766fd5d071 also lists signed i32 LEB and i32 load. We developed these independently. Our first local commits for the load and signed decoder were a07ea93 at 17:44 UTC and d64ceb3 at 18:05 UTC on 22 December 2026."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/140",
+      "relationship": "The manifests at a42aae296fc7, 9f233299196f and 27cda66211d1 also cover signed i32 LEB and i32 load. We used no code from that competing artifact. Our load links the initialized image and an aliased store to the live helper."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/120",
+      "relationship": "Our earlier uncredited library supplied MemoryWindows. The implementation uses it to transport four-byte windows through later segment writes. The initial image and concrete runtime clauses are additional results."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/112",
+      "relationship": "The integrated interpreter retains the separately credited frame and state operations from pr-112-35b4900f3bdd-de037f2903b6, together with the integer implementation from pr-110-8d93f0576b7b-f1609333d2af."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/74",
+      "relationship": "The index models use pr-74-13ee6ba93022-937740f28c1f. The signature lookup result in SignatureTable uses #95. Other earlier modules keep their manifest authors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/131",
+      "relationship": "The socket manifests of #131 at 31ff8c2d3477 and this submission have 62 entries in common, including the four original sockets. Our branch combines #134 and #103 independently of #131. Its five new contracts are absent from #131. It omits the separate 4 GiB guard lowering in #131."
+    }
+  ],
+  "research_direction": "Connect the exact section bytes and ordered initial writes to values read by a running Wasm instance.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/134",
+        "relationship": "Keep the earlier runtime helpers and directly apply the store postcondition to the new read.",
+        "title": "Wasm memory operands and linked branches",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "priority_evidence": "Revision 64b660d52cc8 predates the public integration."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/103",
+        "relationship": "Integrate the credited encoding functions and retain their authors and model proofs.",
+        "title": "Six x86 encoding contracts",
+        "authors": [
+          "disturbing"
+        ],
+        "priority_evidence": "Credited as pr-103-6b5a80a777c2-7ae504224ea6 and merged into research at 81502984c9f3."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/118",
+        "authors": [
+          "mimkhan154665-eng"
+        ],
+        "title": "Data segment bounds from the earlier 46-module library",
+        "relationship": "Use data_segment_grow_mono and data_segment_append_length from DataSegmentBounds in the proof that initialization preserves a memory extension.",
+        "priority_evidence": "Credited as pr-118-01895038d407-6e246811db22 before integration."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/104",
+        "authors": [
+          "Lachesis44"
+        ],
+        "title": "Memory byte composition",
+        "relationship": "Use mem_store_length_preserved and write_bytes_at_length from MemByteCompose to relate the original memory bound to every later read or write.",
+        "priority_evidence": "Credited as pr-104-4ef672e0eb1d-1f7e440d1234 before integration."
+      }
+    ],
+    "discovery_basis": "We traced the scalar decoders, allocation, memory access and JIT field displacements in the runtime and checked the frozen semantics. We compared public socket IDs for overlap and integrated the credited encoder sources after their merge. The five additional contracts were developed independently of competing unmerged implementations."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-bricks-180",
+    "artifact_path": "research/artifacts/wasm-signed-immediates-initial-memory-and-context.json",
+    "reproduce": "Run pnp check research/submissions/wasm-signed-immediates-initial-memory-and-context.json and pnp preflight PR_NUMBER --wait. In the verified-wasm-v1 overlay run python3 verifier/verify_submission.py --mode auto --cumulative-ratchet --metric-backend cachegrind --fuzz-count 10000. Inspect TypeSection, SignedLeb, InitModel, InitActive, InitLoads, LoadAfterStore and VmCtx against decoder.rt, memory_init.rt, interp.rt and jit.rt."
+  },
+  "dependencies": [
+    {
+      "id": "pr-134-64b660d52cc8-72843388555d",
+      "use": "Reuse the proved operand, memory and branch helpers from the 56-socket package. In particular use MatchesSpecMemStore32 in the i32 load result.",
+      "importance": "The prior store supplies both the bytes and the trap case. The new load proves readback for independently decomposed addresses."
+    },
+    {
+      "id": "pr-103-6b5a80a777c2-7ae504224ea6",
+      "use": "Integrate the six credited x86 encoders, including the LZCNT path and fixed-base displacement loads.",
+      "importance": "Using the accepted encoders in the live JIT preserves their machine model guarantees while the context and branch integration changes."
+    },
+    {
+      "id": "pr-66-aebfc0a05544-e7b4ae8e1a38",
+      "use": "Use the bounded uleb_prefix reader and its suffix proof for signature counts and both type vectors.",
+      "importance": "This supplies the next exact cursor and prevents consumption of bytes beyond the section end."
+    },
+    {
+      "id": "pr-95-f97e324e70c8-83b6e07865ea",
+      "use": "Use FuncSignatureResolution in the supporting SignatureTable lookup theorem for successfully decoded signatures.",
+      "importance": "Separate from the decoder postcondition, this result carries the parsed table into later lookup and identifies an unresolved reference."
+    },
+    {
+      "id": "pr-77-d61792d3af48-f4dfd20b65b5",
+      "use": "Apply UlebBound to the positive and complemented magnitude streams in SignedImmediate.",
+      "importance": "Their common bound excludes an extra high payload bit and gives the signed cast its exact range."
+    },
+    {
+      "id": "pr-97-12e0c5b29627-adeab0c7fcea",
+      "use": "Use segment_end, segment_fits and segment_fits_bounds to express the range check for each write in ActiveData.",
+      "importance": "The list proof needs the same endpoint for both the successful memory image and first segment failure."
+    },
+    {
+      "id": "pr-104-4ef672e0eb1d-1f7e440d1234",
+      "use": "Use zero_bytes_length and write_bytes_at_length for the initial image, subsequent writes and load windows.",
+      "importance": "The result relates a fixed page count to the concrete number of available bytes after overlapping segment copies."
+    },
+    {
+      "id": "pr-118-01895038d407-6e246811db22",
+      "use": "Apply data_segment_grow_mono and data_segment_append_length in ActiveData.data_extended.",
+      "importance": "This supporting theorem preserves an unused memory suffix under initialization. It is separate from the allocator postcondition."
+    }
+  ],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars directed the research. Codex and subagents developed the five contracts, integrated the encoder work and tested the live runtime against independent byte and execution models. Existing authors remain on the inherited contracts. SignedImmediate, SignatureTable, MemoryWindows and ActiveData are our supporting library work. This submission seeks only the implementation metric.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Parallel proof development and independent native differential tests"
+    },
+    "wallet": "0x9749f3ae9865a4723105D4c518696aF6397A6067"
+  },
+  "limitations": "This proof concerns the scalar type subset and signed i32 immediates. Separate code handles diagnostic recovery, index validation and other immediates. Initialization starts from a decoded module, assumes the effective cap is at most 65,536 pages and models successful host allocation. The image is the pre-start state. It excludes later writes by a start function. Segment readback requires an untouched four-byte window after the selected segment. Equality of effective addresses is over widened sums. The memory contracts do not prove execution of arbitrary JIT code. Context placement assumes the declared native layout. Other accesses still use constants. An initialization error returns the trap code alone. Encoder correctness covers the stated model premises, including the LZCNT feature. Validation of the complete module, the host ABI and whole-program equivalence remain open."
+}
