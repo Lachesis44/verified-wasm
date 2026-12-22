@@ -1,0 +1,47 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Add six VerifiedWasmLemmas invariant modules on complete credited union (191 -> 209)",
+  "claim": "Adds six new invariant lemma modules by mariyakho35-bot on the complete union of all 203 credited lemma modules (every lemma-target artifact merged on research, including PR #153 191 rung), verified_shared_lemmas 191 -> 209. New statements proved by induction/case analysis: (1) PushListReverseInvariantAlgebra: push_list_stack_exact - pushed signature appears exactly reversed on top of the original stack. (2) MemStoreAppendInvariantAlgebra: mem_store_append_stable - a successful store stays successful with extra memory appended and result is original result ++ extra untouched (payload induction over byte-set window). (3) StepSigComposeExactAlgebra: two signature steps through a shared middle compose to the exact height equation inputs->outputs. (4) SelectHeightExactAlgebra: check_select on concrete i32/t/t stack leaves exactly t over untouched tail; mismatched operands fail. (5) GlobalSetLengthInvariantAlgebra: globals set preserves length, reads back same index, leaves other indices unchanged. (6) PopAnyExactInvariantAlgebra: pop_any exact cons/poly-empty/concrete-empty cases. Zero axioms, zero holes, antt check -j 4 src exit 0 (209 manifest modules, 2488 declarations).",
+  "novelty": "Statement-level gaps in credited 203: push results give height/poly but not exact reversed stack contents; store results give in-bounds/trap classification but not stability under appended memory; signature-step results give single-step equations but not middle-signature composition; select results are abstract cases, not exact concrete height/type over untouched tail; global access results are exec-level, not list shape/frame laws; pop_any exact three-case invariant is unstated. Downstream: block/call entry layout, memory.grow+store lowering, validator composition, select lowering, global lowering, drop/select typing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/153",
+      "relationship": "Credited 191 rung; complete credited union preserved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/148",
+      "relationship": "Own earlier bundle whose six modules entered the credited union via PR #153; this adds six different modules."
+    }
+  ],
+  "research_direction": "Reusable AnTT invariant lemma library: exact stack contents, memory-growth store stability, signature composition.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/153",
+        "title": "Invariant 191 rung (PR #153)",
+        "authors": [
+          "Lachesis44"
+        ],
+        "relationship": "Credited frontier and union preserved verbatim with original authors/royalties.",
+        "priority_evidence": "Merged research PR #153, 191 lemma modules."
+      }
+    ],
+    "discovery_basis": "Three-gate dedup 2026-12-23: credited union manifest (203 modules) exports searched for push-contents, store-append-stability, step-sig composition, select exact height, globals set frame, pop_any exact statements; bricks checked; GitHub PR search for six module names zero hits."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-lemma-invariant-bundle-109.json",
+    "reproduce": "Assemble complete credited union (203) plus six new lemmas/src/*.antt modules in Lib/manifest; cd lemmas && antt check -j 4 src (exit 0, 209 modules, 2488 declarations); ./pnp-wasm pack wasm-lemma-invariant-bundle-109 --target verified-wasm-lemmas; pnp check; hosted preflight.",
+    "ratchet": "verified-wasm-lemmas"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored PushListReverseInvariantAlgebra, PopAnyExactInvariantAlgebra, SelectHeightExactAlgebra, GlobalSetLengthInvariantAlgebra, StepSigComposeExactAlgebra and MemStoreAppendInvariantAlgebra, registered in Lib/manifest (mariyakho35-bot, proved_swarm), assembled complete credited union, verified and packed."
+  },
+  "limitations": "Exact select/pop cases are for concrete stacks; polymorphic absorption is the credited bound form. Store stability covers appended memory, not in-place overwrite. Frozen spec model only."
+}
