@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Verified WebAssembly: type, table, export and name decoding, memory setup and bulk copy, 34 float ops (14 sockets)",
+  "claim": "Dissolves 14 open sockets on top of the merged research overlay (62 to 76). Rattle and AnTT, no axioms or holes.\n\nSECTIONS (s1-type-section, s1-table-section, s1-export-section): each decoder's result equals, for accept and reject, a vector read with the frozen decode_uleb32 that fills the section exactly. Vectors are read by halving the count.\nNAMES (s1-utf8-export-name): ValidUtf8NameSlice, in both directions: a length prefix then exactly those bytes, which are UTF-8.\nMEMORY (s2-mem-alloc-init, s2-mem-bulk-copy-fill): the initial linear memory satisfies ValidInitialMemory, and memory.copy and memory.fill equal the frozen rules (MatchesSpecMemoryCopy/Fill), including the trap.\nFLOATS (s2-f32 and s2-f64 add-sub, mul-div-sqrt, min-max-round, comparisons): for every input bit pattern, add, sub, mul, div, min and max equal the frozen eval_f32_binop/eval_f64_binop, NaN results included; sqrt, ceil, floor, trunc, nearest and the six comparisons are stated on the x86-model's operations, which the frozen syntax has no instruction for.\n\nAlso repairs the merged overlay: a later cumulative artifact overwrote lib.rt, x86_enc.rt and jit.rt as changed by the merged x86 encoder work, so the x86_ops module was no longer declared. Those changes are re-applied.",
+  "novelty": "First implementations of these 14 sockets in the merged research overlay when submitted. The manifest names their predicates without defining most of them; they are defined here as equations with the frozen specification or the x86-model. Reusable results: a splitting lemma for counted vectors generic in the element parser, and a bridge showing frozen NaN canonicalization is a function on number patterns.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/rattle compiler/backend/refinement/model/floats and model/arithmetic/src/Proofs/Logarithm.antt (Apache-2.0)",
+      "relationship": "The eleven X86Float*.antt modules are a port of this library with module names changed, because it is not mounted in this crate's logic. That proof is Anthropic's work, not ours. Headers are kept."
+    },
+    {
+      "reference": "W3C WebAssembly Core Specification 2.0, sections 4.3.3, 4.4.7 and 5",
+      "relationship": "The semantic and binary-format rules implemented here."
+    },
+    {
+      "reference": "Pull request 74 (index vector lemmas) of this repository",
+      "relationship": "Related split lemmas for counted vectors. Not imported or copied."
+    },
+    {
+      "reference": "Pull requests 134, 136 and 140 of this repository",
+      "relationship": "Prove neighbouring sockets (function section, locals, loads and stores). Where the merged work covers a socket, its implementation is kept and the socket is not claimed here."
+    }
+  ],
+  "research_direction": "Verified WebAssembly: exact correspondence of decoders, execution and x86 encoding with the frozen specification",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/rattle",
+        "title": "Rattle x86 floating-point model refinement proofs",
+        "authors": [
+          "Anthropic PBC"
+        ],
+        "relationship": "Ported as the eleven X86Float*.antt modules, with module names changed. Apache-2.0, headers kept.",
+        "priority_evidence": "The ported files carry Anthropic's 2026 copyright headers and SPDX identifiers."
+      }
+    ],
+    "discovery_basis": "All 14 sockets were unproved in the merged research overlay when this was assembled."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-bricks-180",
+    "artifact_path": "research/artifacts/wasm-sections-mem-float-bundle.json",
+    "reproduce": "Overlay the artifact's files on main, then run the documented bazel build, cargo test --release --locked -p verified-wasm, and verifier/verify_submission.py --mode static-and-antt --check-rattle --cumulative-ratchet."
+  },
+  "dependencies": [
+    {
+      "id": "pr-8-2ceca27efe4d-c500f3fe97ae",
+      "use": "The start-section byte lemmas are used by the section decoder proofs.",
+      "importance": "They connect slice indexing to the frozen byte decoder."
+    },
+    {
+      "id": "pr-66-aebfc0a05544-e7b4ae8e1a38",
+      "use": "uleb_prefix and its lemmas are used unchanged by the section and name decoders.",
+      "importance": "Every decoder here reads counts and elements through them."
+    },
+    {
+      "id": "pr-42-2d69fd4a395a-8b3e9156e6a0",
+      "use": "Byte and little-endian lemmas are reused in the new proofs.",
+      "importance": "They give the values of stored and decoded bytes."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x458d5090F517cA1F3E77d7fB35c818F3186885ff",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-sonnet-5-6",
+      "harness": "claude-code"
+    },
+    "contributions": "Original code, contracts, proofs and wiring, written by AI coding agents (Claude) directed by the wallet's owner. Exception: the eleven X86Float*.antt files are ported from anthropics/rattle, remain Apache-2.0 only, and are not offered under CC0 or MIT."
+  },
+  "limitations": "Third-party code: the X86Float*.antt files stay Apache-2.0 only. Not proved, only tested: validator and interpreter dispatch of the new opcodes, the whole float JIT lowering (jit_float.rt), and the JIT and interpreter memory and stack handling around the proved functions. Not proved: that the module decoder passes each section decoder the right byte range, and the error codes. The JIT now uses SSE4.1 rounding and LZCNT without a CPU feature check. Element sections and call_indirect remain unimplemented. The speed (cachegrind) gate was not run."
+}
