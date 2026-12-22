@@ -2,6 +2,27 @@
   "version": 1,
   "entries": [
     {
+      "id": "pr-52-1cc48e7c3599-334b98459ecb",
+      "contract": "0xcE170D24C9CfCfE2078e1b32fa286121d199Bbc8",
+      "chainId": 61999,
+      "repository": "MuncleUscles/verified-wasm",
+      "pr": 52,
+      "head": "1cc48e7c3599dfdf9e3af202225760a0f510f661",
+      "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+      "policy": "f6b0c82f60e06504251b6e0adca7cb414dad980a79a22af14532c69c284dc306",
+      "protocolCommit": "ad5f0fa6b066e4d62911d3eb0a3ec655e5f7fd72",
+      "title": "Submission PR #52",
+      "status": "verifying",
+      "points": "0",
+      "impact": null,
+      "dependencies": [],
+      "report": "reports/pr-52-1cc48e7c3599-334b98459ecb.json",
+      "run": "https://github.com/MuncleUscles/verified-wasm/actions/runs/51064533435",
+      "updatedAt": "2026-12-22T13:56:30.022Z",
+      "commentId": 7952534018,
+      "needsResume": true
+    },
+    {
       "id": "pr-58-01662785d17b-889fbe59bb6a",
       "contract": "0xcE170D24C9CfCfE2078e1b32fa286121d199Bbc8",
       "chainId": 61999,
