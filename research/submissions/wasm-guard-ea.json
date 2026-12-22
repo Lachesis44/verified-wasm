@@ -1,0 +1,133 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Prove the branch-free wasm32 effective address and its 8 GiB guard range on the x86 model",
+  "claim": "The verified-wasm-bricks-180 artifact has 63 proved sockets. One is new, s3-sfi-4gib-guard-lowering. The live JIT uses emit_guard_page_ea for the nonzero-offset prefix of its checked load and store paths. The total emitter is proved for every u32 offset, including zero. It preserves the old vector and appends the exact eight bytes for mov edx, imm32 followed by add rax, rdx. For a zero-extended wasm32 index in RAX at any fitting placement, the postcondition includes SimulatesChunkOnModel, two explicit ModelStep witnesses, an ExecutesOnModel trace and a two-step ModelWp with no data accesses. Every run produces the exact natural-number sum below 2^33, advances RIP by eight and preserves memory and the other general registers apart from the RDX temporary. For a disjoint low-canonical 8 GiB reservation with at most 4 GiB live and mem_cap equal to mem_len, we classify every positive width using the actual final RAX. Either the whole span is live or the lowest-address inaccessible byte lies in the reservation. The proof gives read and write translations, relates both outcomes to mem_load_bytes and mem_store_bytes and proves the corresponding whole-page facts for a page-aligned mapping.",
+  "novelty": "PR #94 already emits this sequence inside a longer explicit bounds check. We extract it and prove a standalone simulation that works in arbitrary surrounding code. The proof follows the actual vector mutation through little-endian encoding, exact instruction fetch, dispatch, state framing and the frozen permission model. The address theorem distinguishes accesses that start outside live memory from those that straddle its end. With both operands maximal the sum is 8 GiB minus two, so a multi-byte transfer can extend beyond the arena. The theorem bounds the first inaccessible byte even in that case. The branch and memory bundle in #134 includes the work of #110 and #112. We retain its ten additions together with the six encoders from #103, including the LZCNT implementation of leading zeros. The new guard theorem is separate from the interpreter access and branch proofs. It adds one new result to 62 distinct earlier sockets.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/blob/8edad3da02fea3cf6820fc328997afb5942b5747/docs/SOCKET_AUDIT_S3_S4.md",
+      "relationship": "Row 19 defines the Stage 3 target as the branch-free address calculation and guard range. The Stage 4 performance ratchet is separate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/blob/8edad3da02fea3cf6820fc328997afb5942b5747/spec/src/X86JitSpec.antt",
+      "relationship": "Supplies the sandbox, flat translator, step, weakest precondition and chunk simulation definitions. The new postcondition instantiates those definitions on the actual byte suffix. We also use the Day 0 facts in https://github.com/MuncleUscles/verified-wasm/blob/8edad3da02fea3cf6820fc328997afb5942b5747/lemmas/src/SfiBounds.antt. The Day 0 library supplies u32_zero_ext_sum_below_8gib and lemma_guest_sfi_contained. We use them in the combined execution and page proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/94",
+      "relationship": "Supplies the existing checked memory backend, including decoding and dispatch of the two instructions. We preserve its explicit check, relocation and trap proofs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/25",
+      "relationship": "The earlier [rdx + rax] load encoder is preserved. This proof stops after computing the index and before the data transfer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/110",
+      "relationship": "We use the prior 42-socket cumulative implementation and retain its integer operations and JIT proof modules."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/112",
+      "relationship": "Merging the state and frame implementation restores the four independently credited state sockets absent from #110. Both sets of interpreter paths use the merged helpers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/134",
+      "relationship": "We retain the checked memory operands, interpreter loads and stores, and x86 branch and relocation code. These operate alongside the checked address prefix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/103",
+      "relationship": "Preserves the six checked x86 encoders and their compiler call sites in the cumulative implementation. The guard theorem concerns address arithmetic, its execution and the memory model."
+    }
+  ],
+  "research_direction": "Stage 3 composition of x86 instruction execution, wasm32 address arithmetic and page-level translation",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/94",
+        "title": "Guarded i32 memory lowering",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "The existing guard is our runtime caller and supplies decoding, arithmetic dispatch and register facts.",
+        "priority_evidence": "Credited before this work as pr-94-afa5d4355f99-d8d41d369146."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/blob/8edad3da02fea3cf6820fc328997afb5942b5747/spec/src/Semantics.antt",
+        "title": "VerifiedWasmSpec.Semantics",
+        "authors": [
+          "VerifiedWasm contributors"
+        ],
+        "relationship": "Theorems relate the new memory classification to the frozen load and store results and immediate representation.",
+        "priority_evidence": "Present in the project baseline before our changes."
+      },
+      {
+        "reference": "https://github.com/anthropics/rattle",
+        "title": "Rattle and x86-model",
+        "authors": [
+          "Anthropic contributors"
+        ],
+        "relationship": "The pinned SDK supplies the instruction semantics, vector contracts, proof language and compilers.",
+        "priority_evidence": "The SDK is part of the existing VerifiedWasm build environment."
+      }
+    ],
+    "discovery_basis": "I checked the project socket audit, code relay, credited implementation artifacts, current dashboard and open research PRs for this task. This is a new proof for this repository. The two-instruction sequence and the guard-page technique predate it. I did not conduct an exhaustive literature search."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-guard-ea.json",
+    "reproduce": "Run pnp check research/submissions/wasm-guard-ea.json, then run the pinned verified-wasm-v1 verifier on research/artifacts/wasm-guard-ea.json or request hosted preflight for this PR. Inspect GuardEaRun in specs and GuardEaProof, GuardEaRunProof, GuardRangeProof and GuardPages in proofs. The cumulative artifact has 63 proved sockets including four Day 0 sockets.",
+    "ratchet": "verified-wasm-bricks-180"
+  },
+  "dependencies": [
+    {
+      "id": "pr-94-afa5d4355f99-d8d41d369146",
+      "use": "Reuse SfiDecode, SfiMachine and SfiRun for the two instructions and their register facts. Refactor emit_guard and compose its existing contract with the verified prefix.",
+      "importance": "The same path still supplies #94’s bounds and load/store simulations. Its original instruction facts are essential to the new execution proof."
+    },
+    {
+      "id": "pr-80-7868b125a147-d320158a9ac2",
+      "use": "Import drop_in and still_user from DivRemArrive and adapt the instruction-fetch proof pattern in DivRemSteps.",
+      "importance": "These lemmas locate each instruction in the full image and keep the intermediate state in the modeled execution mode."
+    },
+    {
+      "id": "pr-42-2d69fd4a395a-8b3e9156e6a0",
+      "use": "Use le32_bytes, le32_is_toBytes and drop_prefix from LeImmProofs.",
+      "importance": "This connects the immediate passed to the Rattle vector operations to the same u32 decoded by the model."
+    },
+    {
+      "id": "pr-22-1f2f1437e3ba-bcd689429168",
+      "use": "Use the exact parser suffix induction from our DivEnc proof as also adapted by DivRemSteps.",
+      "importance": "The fetched instruction consumes exactly its own bytes for arbitrary continuations. The original DIV encoder contribution is unchanged."
+    },
+    {
+      "id": "pr-110-8d93f0576b7b-f1609333d2af",
+      "use": "Start with the 42-socket cumulative implementation including integer steps and conversion helpers and preserve those call sites through the state merge.",
+      "importance": "It supplies the incumbent implementation under which the new guard prefix runs and retains its prior proof registrations."
+    },
+    {
+      "id": "pr-112-35b4900f3bdd-de037f2903b6",
+      "use": "Integrate the four previously credited state sockets and state helpers into the integer interpreter from #110.",
+      "importance": "The merged package preserves the frame, memory, parametric and global semantics from the independent interpreter branch."
+    },
+    {
+      "id": "pr-134-64b660d52cc8-72843388555d",
+      "use": "Preserve the operand decoders, memory access proofs and checked branch encoders and relocation code, including the label and jump integration in the JIT.",
+      "importance": "Maintains the 56-socket implementation while integrating both the six additional encoders and our verified address calculation."
+    },
+    {
+      "id": "pr-103-6b5a80a777c2-7ae504224ea6",
+      "use": "Preserve the six x86 encoders from #103 and integrate the verified effective-address prefix into the same JIT. The checked load and store paths still use its disp32 and register moves where applicable.",
+      "importance": "Maintains the earlier encoder proofs and their call sites, including the value pop on the store path. Our two-step address proof starts from the zero-extended index in RAX."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x8d594416821aca329a18C9C9a25f8B1DE6f3e297",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "evgk used Codex with parallel agents for the machine execution proof, range and page theorems and differential tests. Codex integrated the four credited implementations, wrote the total emitter and its live caller, linked both postconditions to the emitted bytes and ran the build and tests. Original contributor entries are retained."
+  },
+  "limitations": "The result concerns the Stage 3 address prefix and the frozen byte-addressed model. The compiler still omits the prefix at offset zero and keeps its explicit length comparison and trap branch. No speedup is claimed. The reservation is a hypothesis, with a concrete family of witnesses for every allowed live length. Whole-page statements assume aligned base and live length. The proof does not establish OS allocation, signal delivery, memory growth, the temporal order of hardware faults, or containment of every byte of a failing access. It does not verify the entire JIT or the host wrapper."
+}
