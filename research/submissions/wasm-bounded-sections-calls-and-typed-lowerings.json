@@ -1,0 +1,143 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Prove bounded section parsing, direct-call typing and three x86 emission paths",
+  "claim": "The overlay contains 80 proved sockets, including four day-zero entries and 63 additional entries preserved from #152. Its 13 additions comprise eight Stage 1 contracts, two Stage 2 float families and three Stage 3 emitters. The byte reader handles positions at or past the end. The unsigned 64-bit LEB reader accounts for the exact suffix on success and agrees with the frozen decoder on rejection. The name scanner carries UTF-8 state across recursive splits, copies the accepted bytes exactly and feeds ordered export parsing with duplicate rejection. Tables retain their declared element type and limits. Active data decoding recovers the ordered offsets and payloads and checks the optional DataCount against the decoded segment count. The validator consumes direct-call signatures in the current polymorphic frame. For f32 and f64, abs and neg have bit contracts and copysign additionally agrees with the typed frozen transition. The CL encoder appends the specified bytes and proves decoding and fetch. The fuel proof executes the relocated 18-byte check to a supplied trap pad on zero or decrements once and falls through. The scratch push writes one eight-byte slot, advances RSI, preserves RSP and extends the modeled prefix.",
+  "novelty": "The implementation threads byte-level facts into the structures consumed by validation and instantiation. In particular, a split inside a multibyte scalar retains the continuation state. A successful descriptor preserves the exact name slice even after the vector copy. The same Utf8Scan module is used by the name and export decoders. Data payloads are separated from their untouched suffix and the active modes share the signed-offset decoder. Direct calls recursively consume the high half of each parameter slice first, then append results in forward order. Both failure paths relate the borrowed frame back to the caller. Both engines distinguish payload-preserving sign operations from arithmetic truncation, including explicit and implicit returns. On x86 the compact tick composes byte emission, a patched branch target, machine steps and preserved memory outside the fuel word. A separate positioned push shares the memory reasoning. The CL proof covers five operations across both widths and all eight low registers, while the live shift call sites use EAX and RAX.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/152",
+      "relationship": "The 67-socket base supplies initialized memory and typed signatures. All of its proved manifest entries retain their original authors. The new Data and DataCount readers consume the signed decoder and feed the earlier initializer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/158",
+      "relationship": "PR #158 at cf44c6adbf30 advertises overlapping table, name, export and floating-point work. Our independent local commits d2e947d and b48dfe0 dated 20:00 and 20:27 UTC on 22 December 2026 already contained those paths before #158 opened. We used its public scope to check overlap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/140",
+      "relationship": "The signed i32 and load overlap discussed in #152 is inherited. No implementation or proof was copied from this competing submission."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/131",
+      "relationship": "This build extends the #152 code path. It omits #131's separate guard lowering, so the 80 sockets are a count for this overlay, not a union of all published solutions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/17",
+      "relationship": "Our earlier main-branch CountCL and SignedShift32 proofs concern guest shifts. The new encoder obligation is distinct and checks the emitted byte stream, decode and fetch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/94",
+      "relationship": "Generalize SfiMachine.load_base from pr-94-afa5d4355f99-d8d41d369146 to load_slot while retaining the original specialization. The simulation also uses division and relocation infrastructure from pr-80-7868b125a147-d320158a9ac2 and pr-134-64b660d52cc8-72843388555d."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/70",
+      "relationship": "The direct-call proof builds on TypecheckModel in pr-70-425f5c3f05f5-1a5b0e34972a. Retain the state representation from pr-112-35b4900f3bdd-de037f2903b6 and the earlier canonicalization boundary in pr-64-6bba9da7976d-fe329a90cec3."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/42",
+      "relationship": "The x86 immediate writers of akwayi20 in pr-42-2d69fd4a395a-8b3e9156e6a0 remain in the credited encoder chain, including the relocation path that writes the forward tick displacement."
+    }
+  ],
+  "research_direction": "Connect bounded Wasm section decoders to direct-call checking and prove the fuel and operand writes used by the native backend.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/68",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "title": "Polymorphic stack algebra",
+        "relationship": "Prove the reversed argument pops and forward result pushes by composing the append lemmas and the rule for an unreachable frame at its base.",
+        "priority_evidence": "Credited as pr-68-99100dc1242c-aaa59ef89da6 before this integration."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/71",
+        "authors": [
+          "cruzlxyz"
+        ],
+        "title": "Section framing and bounded byte views",
+        "relationship": "Reuse the framing proof's map and slice facts in the new proofs relating the remaining byte list to the next cursor.",
+        "priority_evidence": "Credited as pr-71-e11bc48b9709-bd4ba538732b before this integration."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/103",
+        "authors": [
+          "disturbing"
+        ],
+        "title": "Typed x86 stream encoders",
+        "relationship": "Retain the six encoders and apply their stream append and register-table facts in the new CL encoder proof.",
+        "priority_evidence": "Credited as pr-103-6b5a80a777c2-7ae504224ea6 before this integration."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/22",
+        "authors": [
+          "evgk"
+        ],
+        "title": "Division register bridge",
+        "relationship": "Use DivEnc.low_reg to match the encoded register to the model's decoded low register for each CL shift and rotation.",
+        "priority_evidence": "Credited as pr-22-1f2f1437e3ba-bcd689429168 before this integration."
+      }
+    ],
+    "discovery_basis": "We compared the accepted research overlays, public PR scopes and open socket manifest with the runtime calls and the frozen model. We extended the 67-socket build and tested the combined interpreter and JIT. We checked overlapping public proposals for scope and have no general priority claim on the algorithms. The eight direct dependencies below prioritize the baseline, shared lemmas and proof templates. The earlier supporting records are identified in prior art."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-bricks-180",
+    "artifact_path": "research/artifacts/wasm-bounded-sections-calls-and-typed-lowerings.json",
+    "reproduce": "Run pnp check research/submissions/wasm-bounded-sections-calls-and-typed-lowerings.json, then pnp preflight PR_NUMBER --wait. In the verified-wasm-v1 overlay run python3 verifier/verify_submission.py --mode auto --cumulative-ratchet --metric-backend cachegrind --fuzz-count 10000. Compare the manifest against #152, then follow decoder.rt, validator.rt, interp.rt and jit.rt into the new modules. Inspect NameModel, DataBytes, PolyStack, FloatSigns, X86Shift, FuelRun and VStack."
+  },
+  "dependencies": [
+    {
+      "id": "pr-152-512dde83f334-9b10fb3d6f8e",
+      "use": "Apply the signed offset decoder and feed the ordered active segment list to the initializer of the 67-socket base.",
+      "importance": "The new data proof uses its signed immediate model and byte views to fix the offset, byte order and payload extent that the memory code consumes."
+    },
+    {
+      "id": "pr-68-99100dc1242c-aaa59ef89da6",
+      "use": "Apply pop_list_append, push_list_append and pop_list_on_poly_empty from StackPolyAlgebra in PolyStack.",
+      "importance": "They justify reversing the order of the argument halves and accepting the virtual remainder at an unreachable frame boundary while keeping result order."
+    },
+    {
+      "id": "pr-74-13ee6ba93022-937740f28c1f",
+      "use": "Apply UlebPrefix.uleb_prefix_cut in Utf8Scan.name_cut to separate the bounded length field from the name bytes.",
+      "importance": "This supporting theorem recovers the suffix corresponding to a length-prefixed name. The live scan composition uses the separate run_split theorem."
+    },
+    {
+      "id": "pr-8-2ceca27efe4d-c500f3fe97ae",
+      "use": "Use the byte-view and in_bits theorems from the StartSection work of brilliantnodes to prove the wide reader and offset field bounds.",
+      "importance": "The proof needs the full mathematical radix bound for a 64-bit reconstruction as well as equality of the remaining byte list."
+    },
+    {
+      "id": "pr-66-aebfc0a05544-e7b4ae8e1a38",
+      "use": "Extend the Prefix proof cases to word_prefix, and reuse the reader, limits and prefix model for counts and descriptors.",
+      "importance": "The full-word specialization excludes an oversized terminal payload without a shift by 64. Section decoders reuse the bounded u32 form."
+    },
+    {
+      "id": "pr-71-e11bc48b9709-bd4ba538732b",
+      "use": "Apply the framing facts about map and remaining bytes to data, name and table slices.",
+      "importance": "These results connect concrete windows in the input to the framed section end, including a zero-length payload."
+    },
+    {
+      "id": "pr-103-6b5a80a777c2-7ae504224ea6",
+      "use": "Use X86EncStream.emitted, X86EncTables.reg_num and the existing encoder proof layout for CL shifts and rotations.",
+      "importance": "This relates emission after any existing code to the exact machine bytes and model register, independently of the trailing code."
+    },
+    {
+      "id": "pr-22-1f2f1437e3ba-bcd689429168",
+      "use": "Use DivEnc.low_reg in the CL instruction proof to connect low-register numbers with the x86 decoder.",
+      "importance": "The bridge identifies the decoded register in all five operations at both widths. The execution tests exercise the accumulator path."
+    }
+  ],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars directed the research. Codex and subagents developed the thirteen additions, integrated them into existing execution paths and compared the native results with independent byte and instruction models. Earlier authors remain credited in the manifest and in the dependency chain. Utf8Scan is supporting work shared across the name and export decoders. This submission seeks only the implementation metric.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Parallel AnTT proofs, independent scope review and native differential tests"
+    },
+    "wallet": "0x9749f3ae9865a4723105D4c518696aF6397A6067"
+  },
+  "limitations": "The section theorems concern bounded bodies. UTF-8 recognition is relative to the specified state machine. Export index validation, host lookup, diagnostics and whole-module validation are separate. Table support covers declarations and limits, without element instantiation or indirect calls. Data supports active modes 0 and 2, memory zero and constant i32 offsets. Count consistency holds when decoding, before a start function can add a snapshot. Passive segments and memory.init or data.drop stay on fallback. Their parsing, count and operand diagnostics are tested separately and can be preempted by other unsupported features. Legal padded LEBs are accepted. The u64 theorem concerns unsigned decoding. The signed i64 runtime reuses it on a bounded suffix after the first group. Direct calls have no rollback guarantee on a rejected signature. Sign operations preserve payload bits through the host return. The arithmetic truncation paths use the canonical NaN convention. The new truncation instructions and float JIT paths are tested separately and do not claim extra proofs. The CL theorem does not prove execution or flags. The scratch theorem assumes a positioned, aligned in-range RSI and proves a push only. The fuel block assumes a valid aligned context and forward in-image trap pad below 2^31. It ends at fallthrough or pad entry. Trap code, global relocation, full stack invariants and end-to-end equivalence remain open. No speed score is claimed."
+}
