@@ -15,13 +15,16 @@
       "verification": "verified",
       "title": "Prove f32 and f64 canonical quiet-NaN normalization in the interpreter (s2-f32-canon-nan + s2-f64-canon-nan bundle, 18 -> 20)",
       "targets": "verified wasm artifact sha256 da1fc3a24362e8052c1e42516850466848f36917ba2c838e7ca2556081e328e9 proven equivalent the pinned reference c46f40c59d9cf5aa6b39c077c1e49808393babb1f363a8137ec741bab587ef66 ratchet bricks with proved_sockets",
-      "status": "verifying",
+      "status": "submitted",
       "points": "0",
       "impact": null,
-      "dependencies": [],
+      "dependencies": [
+        "pr-51-d1d0422da7b7-c8b36ea8f5a0",
+        "pr-45-5fb3197c52b6-319ddfd623f7"
+      ],
       "report": "reports/pr-64-6bba9da7976d-fe329a90cec3.json",
       "run": "https://github.com/MuncleUscles/verified-wasm/actions/runs/51051676491",
-      "updatedAt": "2026-12-22T12:33:42.221Z",
+      "updatedAt": "2026-12-22T12:33:45.489Z",
       "commentId": 7949941083,
       "needsResume": true
     },
