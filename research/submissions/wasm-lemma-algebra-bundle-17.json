@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Add eleven deep JIT/x86-model invariant and thirteen validator/semantics VerifiedWasmLemmas modules on complete credited union (69 -> 127)",
+  "claim": "Cumulatively extends the complete credited VerifiedWasmLemmas union (103 modules: the credited 69-module invariant library of PR #135 unioned with every other credited lemma rung, 60/54/46, preserving all original authors) with twenty-four new reusable shared AnTT proof modules, advancing verified-wasm-lemmas (verified_shared_lemmas) from the live frontier 69 to 127 with zero axioms and zero proof holes under dual-kernel AnTT. The eleven deep JIT/x86-model invariant modules are: ProgStepAlgebra (per-request ProgStep access accounting: load/store/rmw prefixes and pure-request framing over the x86 model request layer), ProgWpAlgebra (per-request ProgWp weakest-precondition unfolding: exit and fetch-none unprovability, ordered store framing), ExecutesOnModelAlgebra (multi-step ExecutesOnModel composition with access-trace concatenation and single-step arrival), ModelStepAlgebra (fetch determinism, out-of-bounds fetch-none, step_len bounded by code length, ModelStep uniqueness), EncodesX86SeqAlgebra (DecodesX86 determinism and EncodesX86Seq append/split composition), JitEntryLayoutAlgebra (JitEntryState scratch-layout chain transitive closure, alignment and vmctx offsets), JitExitStoreAlgebra (DecodeJitExit store face: memory/globals lengths, typed globals, trap-code classification), HasSlotValsAlgebra (JIT slot-array append/split/snoc frame laws), WrapExtendExecAlgebra (wrap/extend execution face with extend-then-wrap identity including sext), BrIfExecAlgebra (br_if/br execution face: zero fallthrough, unwind success/failure, empty control stack), and FloatMinMaxAlgebra (f32/f64 min/max NaN propagation, signed-zero selection and canonicalize closure). The thirteen validator/semantics modules are ModuleValidateAlgebra, LimitsValidAlgebra, ResolveBlockTypeAlgebra, WidthValidAlgebra, EffectiveAddrAlgebra, ZeroBytesAlgebra, CanonNanAlgebra, I32UnopAlgebra, I64UnopAlgebra, RelopAlgebra, SdivSremAlgebra, MaxAlignAlgebra and StepRunAlgebra: exact componentwise decompositions, rejection/trap dichotomies and classification laws for validate_module, limits, block types, width/alignment caps, effective addresses, zero/write bytes, NaN canonicalization, i32/i64 unary and relational operators, signed div/rem traps, and the step/run interpreter loop with fuel monotonicity.",
+  "novelty": "Establishes the first shared-lemma treatment of the JIT/x86-model composition layer as reusable invariants: ProgStep/ProgWp per-request access accounting and weakest-precondition unfolding, ExecutesOnModel multi-step trace composition, ModelStep fetch determinism and uniqueness, EncodesX86Seq/DecodesX86 sequence composition, JitEntryState layout closure and DecodeJitExit store framing, slot-array framing, and wrap/extend and br_if execution faces. These are frame-composition invariants over the model/JIT boundary that downstream Stage-2/3 proofs need to compose compiled-code execution with the interpreter semantics without unfolding the whole model. Together with exact validator/semantics algebra for thirteen frozen spec families, on top of the complete 103-module credited union, downstream proofs can extract or discharge each clause, rejection reason, trap condition, access-trace segment and layout obligation independently.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/135",
+      "relationship": "Merged verified-wasm-lemmas rung reaching the live frontier of 69 modules; preserved cumulatively here within the complete credited union."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/118",
+      "relationship": "Earlier merged verified-wasm-lemmas rung reaching 46 modules; its modules not present in the 69-module library are preserved via the complete credited union."
+    }
+  ],
+  "research_direction": "Deep JIT/x86-model frame-composition invariants plus exact validator/semantics algebra for WebAssembly Core 2.0",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/135",
+        "title": "Credited 69-module VerifiedWasmLemmas invariant library (PR #135)",
+        "authors": [
+          "VerifiedWasm contributors"
+        ],
+        "relationship": "Live-frontier 69-module lemma library extended cumulatively, unioned with all other credited lemma rungs (103-module complete credited union, original authors preserved), to 127 modules with twenty-four new VerifiedWasmLemmas modules.",
+        "priority_evidence": "Merged research PR #135."
+      }
+    ],
+    "discovery_basis": "Stage-2/3 JIT proofs repeatedly need per-request model access accounting, weakest-precondition unfolding, multi-step trace composition, entry-layout closure and exit-store framing; factored these model/JIT boundary invariants, plus thirteen validator/semantics families, into reusable VerifiedWasmLemmas modules."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-lemma-algebra-bundle-17.json",
+    "reproduce": "Run pnp check research/submissions/wasm-lemma-algebra-bundle-17.json. Overlay onto the pinned baseline and run python3 verifier/verify_submission.py --mode static-and-antt.",
+    "ratchet": "verified-wasm-lemmas"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x183D76A7882334550E80f3A09E54b27306e800F6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "muse"
+    },
+    "contributions": "ezmlpbarjrej and Muse authored twenty-four new VerifiedWasmLemmas modules: eleven deep JIT/x86-model invariant modules (ProgStepAlgebra, ProgWpAlgebra, ExecutesOnModelAlgebra, ModelStepAlgebra, EncodesX86SeqAlgebra, JitEntryLayoutAlgebra, JitExitStoreAlgebra, HasSlotValsAlgebra, WrapExtendExecAlgebra, BrIfExecAlgebra, FloatMinMaxAlgebra) and thirteen validator/semantics modules (ModuleValidateAlgebra, LimitsValidAlgebra, ResolveBlockTypeAlgebra, WidthValidAlgebra, EffectiveAddrAlgebra, ZeroBytesAlgebra, CanonNanAlgebra, I32UnopAlgebra, I64UnopAlgebra, RelopAlgebra, SdivSremAlgebra, MaxAlignAlgebra, StepRunAlgebra), with zero-axiom dual-kernel AnTT theorems extending VerifiedWasmLemmas from the 69-module live frontier to 127 modules on the complete credited union (all prior authors preserved in the manifest)."
+  },
+  "limitations": "Adds twenty-four shared lemma modules (69 -> 127 on the complete 103-module credited union) without modifying runtime .rt files; downstream proofs can import each VerifiedWasmLemmas module directly. Rattle and AnTT are research previews."
+}
