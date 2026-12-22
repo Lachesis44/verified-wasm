@@ -2,6 +2,35 @@
   "version": 1,
   "entries": [
     {
+      "id": "pr-51-d1d0422da7b7-c8b36ea8f5a0",
+      "contract": "0xcE170D24C9CfCfE2078e1b32fa286121d199Bbc8",
+      "chainId": 61999,
+      "repository": "MuncleUscles/verified-wasm",
+      "pr": 51,
+      "head": "d1d0422da7b7581220692cbc74478bfbe968bdd9",
+      "wallet": "0x03799f7f0536222Cbbad2C861135a46553e3601f",
+      "policy": "f6b0c82f60e06504251b6e0adca7cb414dad980a79a22af14532c69c284dc306",
+      "protocolCommit": "ad5f0fa6b066e4d62911d3eb0a3ec655e5f7fd72",
+      "evidenceKind": "ratchet",
+      "verification": "verified",
+      "title": "Prove i32 bitwise, shifts and rotates in the interpreter (s2-i32-bitwise + s2-i32-shifts + s2-i32-rotates bundle, 15 -> 18)",
+      "targets": "verified wasm artifact sha256 c3973d83c2393070e961df7baeaba474e8f4c57021d4a813199ff5629ad84f02 proven equivalent the pinned reference c46f40c59d9cf5aa6b39c077c1e49808393babb1f363a8137ec741bab587ef66 ratchet bricks with proved_sockets",
+      "status": "provisional",
+      "points": "0",
+      "impact": null,
+      "dependencies": [
+        "pr-21-39142d65476e-de64eea3deb9",
+        "pr-45-5fb3197c52b6-319ddfd623f7"
+      ],
+      "report": "reports/pr-51-d1d0422da7b7-c8b36ea8f5a0.json",
+      "run": "https://github.com/MuncleUscles/verified-wasm/actions/runs/51034555507",
+      "updatedAt": "2026-12-22T11:28:35.721Z",
+      "commentId": 7948259162,
+      "githubAuthorId": 284321788,
+      "prCreatedAt": "2026-12-22T10:44:59Z",
+      "needsResume": true
+    },
+    {
       "id": "pr-47-d8e14b9afabc-17bcaea0300c",
       "contract": "0xcE170D24C9CfCfE2078e1b32fa286121d199Bbc8",
       "chainId": 61999,
@@ -25,35 +54,6 @@
       "commentId": 7947447410,
       "githubAuthorId": 69322289,
       "prCreatedAt": "2026-12-22T10:19:37Z",
-      "needsResume": true
-    },
-    {
-      "id": "pr-51-d1d0422da7b7-c8b36ea8f5a0",
-      "contract": "0xcE170D24C9CfCfE2078e1b32fa286121d199Bbc8",
-      "chainId": 61999,
-      "repository": "MuncleUscles/verified-wasm",
-      "pr": 51,
-      "head": "d1d0422da7b7581220692cbc74478bfbe968bdd9",
-      "wallet": "0x03799f7f0536222Cbbad2C861135a46553e3601f",
-      "policy": "f6b0c82f60e06504251b6e0adca7cb414dad980a79a22af14532c69c284dc306",
-      "protocolCommit": "ad5f0fa6b066e4d62911d3eb0a3ec655e5f7fd72",
-      "evidenceKind": "ratchet",
-      "verification": "verified",
-      "title": "Prove i32 bitwise, shifts and rotates in the interpreter (s2-i32-bitwise + s2-i32-shifts + s2-i32-rotates bundle, 15 -> 18)",
-      "targets": "verified wasm artifact sha256 c3973d83c2393070e961df7baeaba474e8f4c57021d4a813199ff5629ad84f02 proven equivalent the pinned reference c46f40c59d9cf5aa6b39c077c1e49808393babb1f363a8137ec741bab587ef66 ratchet bricks with proved_sockets",
-      "status": "provisional",
-      "points": "0",
-      "impact": null,
-      "dependencies": [
-        "pr-21-39142d65476e-de64eea3deb9",
-        "pr-45-5fb3197c52b6-319ddfd623f7"
-      ],
-      "report": "reports/pr-51-d1d0422da7b7-c8b36ea8f5a0.json",
-      "run": "https://github.com/MuncleUscles/verified-wasm/actions/runs/51034555507",
-      "updatedAt": "2026-12-22T11:28:30.740Z",
-      "commentId": 7948259162,
-      "githubAuthorId": 284321788,
-      "prCreatedAt": "2026-12-22T10:44:59Z",
       "needsResume": true
     },
     {
