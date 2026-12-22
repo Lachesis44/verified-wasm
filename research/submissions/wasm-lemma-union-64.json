@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Add six VerifiedWasmLemmas modules: typed-instrs, step-sig-compose, float-binop, pop-one, pop-list, push-list (26 -> 64)",
+  "claim": "Cumulative-union lemma bundle advancing verified-wasm-lemmas (verified_shared_lemmas) to 64 modules with zero axioms under Dual-Kernel AnTT. New mathematical content authored here is six modules: TypedInstrsAlgebra (exact characterization of the TypedInstrs predicate: empty sequence iff finish-frame, head-rejection collapse, cons step to tail checking), StepSigComposeAlgebra (step_sig decomposition into its pop phase outcome), FloatBinOpAlgebra (f32/f64 min/max NaN propagation and copysign exact semantics), PopOneAlgebra (exact pop_one outcomes on empty/cons stacks, match/mismatch, height monotonicity), PopListAlgebra (exact pop_list nil/cons laws and the polymorphic-base absorption invariant: any type list pops successfully above poly empty), PushListAlgebra (exact push_list height law: height grows by exactly the pushed list length, and polymorphism-flag preservation). Carried-forward modules keep original manifest authorship and are included only so the bundle clears the live ratchet frontier in one cumulative step; no credit is claimed for carried work.",
+  "novelty": "The six new modules factor invariants that structured-control and numeric instruction sockets consume directly: TypedInstrs head-rejection/cons laws are the induction step every block/loop/if body proof needs; pop_list polymorphic absorption is the invariant that makes br/return stack polymorphism sound; push_list exact height + flag preservation is the accounting law for block parameter entry and call result shuffling; FloatBinOp NaN/copysign laws are the semantic facts f32/f64 binop sockets import. Nearest neighbors compared substantively: SigFrameAlgebra (carried, PR #92/#108 lineage) proves pop_list_reverse_push_list roundtrip and step_sig_preserves_poly, but not pop_list cons-rejection/poly-absorption or push_list exact height; SeqLimitsAlgebra (carried) proves check_seq append composition, not the TypedInstrs predicate characterization; FloatInstrGateAlgebra (own PR #116, merit-rejected) gates float instructions by engine flag, distinct from FloatBinOp value semantics here; StackEffectAlgebra (own PR #116) covers nop/drop/const effects, not typed pop/push list laws. Own PR #116 (58-module union) was merit-rejected for shallow branch characterization; this bundle's new content is the six invariant modules above, and the carried set is disclosed as frontier assembly only.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/116",
+      "relationship": "Own 58-module union, merit-rejected 0 pts; its six modules are carried in the overlay, new content here is six different modules."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/104",
+      "relationship": "Own credited 18-module submission; carried forward cumulatively."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/97",
+      "relationship": "Credited 26-module union (live frontier); carried modules preserved with original authorship."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/121",
+      "relationship": "Open competitor frame-composition union (24 -> 36); distinct themes from the six new modules here, disclosed as nearest open neighbor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/blob/a1d08e2/spec/src/Validation.antt",
+      "relationship": "Frozen pop_one/pop_list/push_list/step_sig/TypedInstrs definitions proved about here."
+    }
+  ],
+  "research_direction": "Exact typed stack-consumer/producer invariants and float binop semantics for W3C WebAssembly Core 2.0 validator proofs",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/97",
+        "title": "VerifiedWasmLemmas 26-module credited union",
+        "authors": [
+          "VerifiedWasm contributors"
+        ],
+        "relationship": "Standing library extended cumulatively to 64 modules.",
+        "priority_evidence": "Merged research PR #97."
+      }
+    ],
+    "discovery_basis": "Validator sockets repeatedly need TypedInstrs induction steps, pop_list polymorphic absorption, and push_list height accounting; factored into shared modules. Dedup checked open PRs through #121 and credited/carried module full text on 2026-12-23."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-lemma-union-64.json",
+    "reproduce": "./pnp-wasm pack wasm-lemma-union-64 --target verified-wasm-lemmas packs the lemma edits into research/artifacts/wasm-lemma-union-64.json; pnp check research/submissions/wasm-lemma-union-64.json runs the static gate; Open-Mathematics-Check preflight runs the pinned isolated 5-gate verifier (antt-core --kernel both).",
+    "ratchet": "verified-wasm-lemmas"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ef81C58221B09FC01F0e0191b7CE8A4a33759F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lachesis44 and Muse authored TypedInstrsAlgebra, StepSigComposeAlgebra, FloatBinOpAlgebra, PopOneAlgebra, PopListAlgebra, and PushListAlgebra with zero-axiom Dual-Kernel AnTT theorems, and assembled the 64-module cumulative union; carried-forward modules keep their original manifest authors.",
+    "agent": {
+      "harness": "claude-code"
+    }
+  },
+  "limitations": "Lemma ratchet only: no socket, runtime, or JIT code changes. Carried-forward union modules are included so the bundle beats the live frontier (26) in one cumulative step; new mathematical content is the six modules named in the claim, and no credit is claimed for carried work (own PR #116 merit rejection disclosed in prior_art). New modules verified locally with antt check (dual-kernel, zero axioms/holes); hosted 5-gate preflight is authoritative. Rattle and AnTT are research previews."
+}
