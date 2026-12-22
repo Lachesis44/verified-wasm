@@ -15,7 +15,7 @@
       "verification": "verified",
       "title": "Prove Wasm magic/version header, section framing, and section ordering (s1-magic-version + s1-section-framing + s1-section-ordering bundle, 23 -> 26)",
       "targets": "verified wasm artifact sha256 b84bdeeafa8d3153553df21cc8a073ceda859178d88ff6783e831879c39a524d proven equivalent the pinned reference c46f40c59d9cf5aa6b39c077c1e49808393babb1f363a8137ec741bab587ef66 ratchet bricks with proved_sockets",
-      "status": "submitted",
+      "status": "provisional",
       "points": "0",
       "impact": null,
       "dependencies": [
@@ -24,7 +24,7 @@
       ],
       "report": "reports/pr-71-e11bc48b9709-bd4ba538732b.json",
       "run": "https://github.com/MuncleUscles/verified-wasm/actions/runs/51070299674",
-      "updatedAt": "2026-12-22T14:18:46.637Z",
+      "updatedAt": "2026-12-22T14:18:49.883Z",
       "commentId": 7953077504,
       "needsResume": true
     },
