@@ -1,0 +1,143 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Prove signed LEB64 decoding and integrate arithmetic and bulk memory",
+  "claim": "The package combines 90 proved sockets. Its new signed 64-bit LEB decoder takes a position at or before the end of the input and returns an integer with the exact next position, or rejects. The contract uses the frozen unsigned decoder for the groups above the first seven bits and a signed range test on the result. It covers padded forms through ten bytes. The live wrapper restricts the slice to ten bytes and classifies truncation separately from an invalid terminal. The interpreter and JIT integrate nine previously credited operations for deterministic arithmetic, comparisons and bulk memory with the earlier payload-preserving float sign instructions.",
+  "novelty": "A continuing first byte contributes a fixed low residue. The high field has at most nine groups. For positive high fields the unsigned value must be below 2^56. For negative high fields it is the distance from the all-ones value at the encoded width that must be below 2^56. This admits both legal tenth-byte payloads and eliminates oversized positive and negative forms without shifting a host word by 64. The proof reconstructs the cursor from the frozen remainder. In the runtime, float arithmetic can canonicalize a NaN and a later sign operation can change its sign without a second normalization at the host boundary. Validation also shares the three-i32 operand rule among memory.init, memory.copy and memory.fill while keeping the DataCount requirement specific to data references.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/52",
+      "relationship": "MemBytes in #158 acknowledges the earlier read-side drop and map argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/59",
+      "relationship": "MemBytes in #158 retains the attribution for the related byte sequence identities in the store proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/136",
+      "relationship": "Mojtabaa09 previously presented signed LEB and block-type proofs in this closed PR. Our signed 64-bit implementation uses the existing unsigned reader on the upper groups, a range test and the remainder cursor. We claim no priority for the decoding problem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/166",
+      "relationship": "The 80-socket tree supplies the unsigned reader, table cursor lemma and fuel and stack emitters. It also supplies the bitwise float sign operations and return paths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/158",
+      "relationship": "Carry nine credited operations and the supporting Rattle and AnTT developments into a runtime with signed immediates and payload-preserving float signs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/152",
+      "relationship": "Build on the signed 32-bit decoder and existing instantiation and operand rules."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/66",
+      "relationship": "Use the Prefix machinery that relates a cursor to a view of the remaining bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/8",
+      "relationship": "Apply the StartSection past lemma when the input cursor reaches the end of the field."
+    }
+  ],
+  "research_direction": "Preserve the exact cursor through signed decoding and combine scalar operations while preserving payload bits across float sign edits.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/166",
+        "title": "Bounded sections, calls and typed lowerings",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "The 80-socket tree supplies the unsigned reader, table cursor lemma and fuel and stack emitters. It also supplies the bitwise float sign operations and return paths.",
+        "priority_evidence": "Credited as pr-166-8b551ba54ce9-27cbb75ca8b8 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/158",
+        "title": "Section, memory and floating-point proofs",
+        "authors": [
+          "disturbing"
+        ],
+        "relationship": "Carry nine credited operations and the supporting Rattle and AnTT developments into a runtime with signed immediates and payload-preserving float signs.",
+        "priority_evidence": "Credited as pr-158-cf44c6adbf30-386b374d1ba6 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/152",
+        "title": "Signed immediates and initial memory",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Build on the signed 32-bit decoder and existing instantiation and operand rules.",
+        "priority_evidence": "Credited as pr-152-512dde83f334-9b10fb3d6f8e before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/66",
+        "title": "LEB prefix decoding",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Use the Prefix machinery that relates a cursor to a view of the remaining bytes.",
+        "priority_evidence": "Credited as pr-66-aebfc0a05544-e7b4ae8e1a38 before this submission."
+      }
+    ],
+    "discovery_basis": "We compared the accepted implementation records and open PR scopes, including the independently developed section decoders. This work starts from the 80-socket tree in #166 and imports only the nine additional proved entries of #158. The signed decoder and its proof are independently developed for this runtime. The other nine proofs count as carried work and retain their original attribution. No priority claim is made for signed LEB encoding or its arithmetic identities. Where the records overlap on the type, table, export, name and memory-initialization sockets, we retain the #166 implementations. Direct prior records are listed as sources. The remaining reused results and authors are identified in the dependency list and original manifest."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-bricks-180",
+    "artifact_path": "research/artifacts/wasm-signed-tail-and-scalar-composition.json",
+    "reproduce": "Run pnp check research/submissions/wasm-signed-tail-and-scalar-composition.json and pnp preflight PR_NUMBER --wait. In the extracted tree run python3 verifier/verify_submission.py --mode auto --cumulative-ratchet --metric-backend cachegrind --fuzz-count 10000. Compare manifest entries to #166 and #158. Inspect the signed decoder, SignedWide specs and proofs, float_validate, interpreter dispatch and the memory.copy and memory.fill bounds and execution paths. Run cargo test --release --locked -p verified-wasm --test conformance_and_traps with VERIFIED_WASM_LIB_PATH set to the rebuilt library."
+  },
+  "dependencies": [
+    {
+      "id": "pr-166-8b551ba54ce9-27cbb75ca8b8",
+      "use": "The 80-socket tree supplies the unsigned reader, table cursor lemma and fuel and stack emitters. It also supplies the bitwise float sign operations and return paths.",
+      "importance": "The signed decoder uses the unsigned suffix theorem directly. Retaining the prior host returns preserves the bit-level observable behavior of sign operations."
+    },
+    {
+      "id": "pr-158-cf44c6adbf30-386b374d1ba6",
+      "use": "Carry nine credited operations and the supporting Rattle and AnTT developments into a runtime with signed immediates and payload-preserving float signs.",
+      "importance": "The deterministic arithmetic and bulk-memory laws supply the imported proofs. All nine manifest entries, including the implementation authors and royalty chains, match the original records field for field."
+    },
+    {
+      "id": "pr-152-512dde83f334-9b10fb3d6f8e",
+      "use": "Build on the signed 32-bit decoder and existing instantiation and operand rules.",
+      "importance": "These paths place the new signed 64-bit decoder in both executable instruction streams and initializer expressions."
+    },
+    {
+      "id": "pr-66-aebfc0a05544-e7b4ae8e1a38",
+      "use": "Use the Prefix machinery that relates a cursor to a view of the remaining bytes.",
+      "importance": "The signed high groups start one byte after the initial position. Relating the frozen remainder to the original slice makes the final position exact."
+    },
+    {
+      "id": "pr-8-2ceca27efe4d-c500f3fe97ae",
+      "use": "Apply the StartSection past lemma when the input cursor reaches the end of the field.",
+      "importance": "It supplies the link between failed indexing and absence of an immediate at the end of the input."
+    },
+    {
+      "id": "pr-42-2d69fd4a395a-8b3e9156e6a0",
+      "use": "Preserve the byte and radix identities used by MemBytes in the carried bulk-memory proof.",
+      "importance": "These connect machine values with finite byte lists. The proof file retains its references to the related public work in #52 and #59."
+    },
+    {
+      "id": "pr-71-e11bc48b9709-bd4ba538732b",
+      "use": "Retain the bounded-slice and cursor facts used when crossing a section or instruction boundary.",
+      "importance": "These support the relationship between the isolated input window and the remaining module."
+    },
+    {
+      "id": "pr-103-6b5a80a777c2-7ae504224ea6",
+      "use": "Preserve the encoder mappings and stream proofs underlying integer shifts in #166.",
+      "importance": "The arithmetic integration keeps the integer truncation sequence, including variable-count shifts through the same encoder."
+    }
+  ],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars directed the research. Codex and subagents derived and checked the signed high-group proof, reconciled the validator, interpreter and JIT, and wrote independent V8 and ABI comparisons. The nine carried proofs, float helpers and bulk operations, including the three list identities in MemInitFacts, are by disturbing in #158. Their original manifest entries and all earlier authors are preserved.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Parallel AnTT proofs, independent scope review and native differential tests"
+    },
+    "wallet": "0x9749f3ae9865a4723105D4c518696aF6397A6067"
+  },
+  "limitations": "Until the complete float decoder is proved, strict validation declines modules combining float loads or stores with numeric float instructions. Sign edits alone remain compatible with float memory. The check spans functions and follows type and index validation. MatchesSleb64 specifies signed reconstruction over the frozen unsigned decoder. It does not assert a separately machine-checked equivalence with an external signed parser. The signed result contract assumes an in-range initial cursor. The public helper may inspect an eleventh byte before rejecting a long encoding. The live adapter caps the field at ten bytes. Its diagnostics and slice bound are tested separately. The float arithmetic and bulk-memory theorems apply to the individual operations. Integrated interpreter dispatch, JIT sequences, fuel accounting and cross-instruction behavior are tested and are not covered by a whole-engine simulation theorem. Truncation uses a canonicalized fast path for large exponents and the preceding integer JIT lowering. The JIT assumes the target x86-64-v3 environment and standard floating-point modes. Memory.init, data.drop and passive execution remain unsupported. No speed or complete module-validation claim is made."
+}
