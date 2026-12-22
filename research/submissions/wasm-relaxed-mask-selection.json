@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Define relaxed SIMD lane selection and prove cross-width mask fusion",
+  "claim": "This package extends the two credited proposals with one relaxed SIMD socket for the four decoded subopcodes 265 through 268. It fixes a deterministic bitwise choice. For every socket inhabitant and every input bit, Pin proves that a set mask bit takes the first operand and a clear bit takes the second. The witness computes b XOR ((a XOR b) AND mask). The contract uses the frozen Wasm SIMD evaluator for an OR of two masked expressions. The two forms coincide for all 128-bit inputs, including mixed lanes. The result connects to the proposed byte-array postcondition in Wasm byte order. For this refinement, two consecutive selections sharing the same fallback operand fuse to one selection with the masks intersected, even if the operations have different lane widths.",
+  "novelty": "The socket supplies a single bit contract across four lane shapes. The reference spells the second arm as b AND (b XOR mask), avoiding a new complement primitive in the frozen evaluator. The independent XOR witness and the reference are each reduced to a Boolean choice at every bit. Extensional equality gives both a constructive inhabitant and a law for eliminating a nested selection. A separate derivation dispatches over the full decoded interval. The WAST probe observes both halves of each result. It tests swapped operands and noncanonical lanes only where all allowed choices agree.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/WebAssembly/relaxed-simd/blob/main/proposals/relaxed-simd/Overview.md#relaxed-laneselect",
+      "relationship": "The proposal fixes the choice for all-zero and all-one lanes and permits bitwise selection on mixed lanes. We formalize the deterministic bitwise refinement for all four lane shapes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/82",
+      "relationship": "Preserve all six files in the prior two-definition artifact and retain the original author and socket records."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/32",
+      "relationship": "The three tail-call files in the package match the original credited definition, including its witness and portable probe."
+    }
+  ],
+  "research_direction": "Give implementers a deterministic relaxed SIMD contract and a semantics-preserving simplification for repeated selection.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/WebAssembly/relaxed-simd/blob/main/proposals/relaxed-simd/Overview.md#relaxed-laneselect",
+        "title": "Relaxed SIMD lane selection",
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "relationship": "The proposal fixes the choice for all-zero and all-one lanes and permits bitwise selection on mixed lanes. We formalize the deterministic bitwise refinement for all four lane shapes.",
+        "priority_evidence": "The public proposal gives the permitted alternatives and maps the opcodes before this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/82",
+        "title": "Custom page sizes and the two-definition package",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Preserve all six files in the prior two-definition artifact and retain the original author and socket records.",
+        "priority_evidence": "Previously credited in pr-82-7078db8b9ece-2def278a75c5."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/32",
+        "title": "Tail-call dispatch socket",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "The three tail-call files in the package match the original credited definition, including its witness and portable probe.",
+        "priority_evidence": "Previously credited in pr-32-b311c43e1a2b-c59a6b33750e."
+      }
+    ],
+    "discovery_basis": "We checked the credited definition frontier, public open PR titles, the permitted feature list and the bitwise vector functions in VerifiedWasmSpec.Semantics. The existing definition set covers tail calls and custom pages. We did not find a relaxed lane-selection contract there. We claim the socket, refinement and composition proof for this project, without a general priority claim for the bit identity."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-def-extensions",
+    "artifact_path": "research/artifacts/wasm-relaxed-mask-selection.json",
+    "reproduce": "Run pnp check research/submissions/wasm-relaxed-mask-selection.json, then pnp preflight PR_NUMBER --wait. The verified-wasm-v1 definition checker isolates each proposal. For the new directory use python3 verifier/verify_submission.py --mode def --def-manifest proposals/s2-ext-relaxed-laneselect/def.json. Inspect socket_witness, Pin, combine_masks and matches_of_reference and check all 40 assertions in laneselect.wast."
+  },
+  "dependencies": [
+    {
+      "id": "pr-82-7078db8b9ece-2def278a75c5",
+      "use": "Keep the complete custom page-size definition, construction and oracle from the credited cumulative package unchanged.",
+      "importance": "This preserves the previous page-size contract and its separate single-feature check as part of the three-definition result."
+    },
+    {
+      "id": "pr-32-b311c43e1a2b-c59a6b33750e",
+      "use": "Carry the original tail-call dispatch specification, constructive proof and factorial oracle forward byte for byte through the two-definition incumbent.",
+      "importance": "This retains the first credited extension and its attribution. It is an independent checked component of the cumulative metric."
+    }
+  ],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars directed the work. Codex and subagents wrote the relaxed SIMD socket, proof and separate portable probe, then checked them against the frozen semantics and executable engines. Lord-Bogdanoff authored the two existing proposals. Their six files remain unchanged.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Parallel AnTT construction and independent Wasmtime and V8 comparisons"
+    },
+    "wallet": "0x9749f3ae9865a4723105D4c518696aF6397A6067"
+  },
+  "limitations": "This is a Layer 1 definition. It leaves the runtime stub in place. The bitwise mode is one permitted implementation choice for noncanonical masks. The fusion law assumes this mode throughout and a shared fallback operand. It makes no claim about arbitrary relaxed execution, different fallback values or instructions outside the four listed subopcodes. The probe tests portable outputs and cannot identify the host's choice on ambiguous inputs. The typed interface assumes 16 bytes per operand. There is no claim of faster execution, a full SIMD decoder, verified machine code or complete guest execution."
+}
