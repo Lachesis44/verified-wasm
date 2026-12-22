@@ -1117,14 +1117,14 @@ Read AGENTS.md, https://verifiedwasm.org/relay.json (strict code-only relay, zer
 Hard rules: 0 axioms, 0 proof holes, 0 unsafe/asm!, 0 hot-path heap allocations, &lt;= 400 LOC per brick, and never modify locked TCB files in verifier/locks.json.
 Reward scope: earns nontransferable on-chain ResearchV6 research points &amp; 20% reuse royalties only — NOT eligible for the 1,000,000 GEN ETHPQ research bounty pool or 300 GLP Portal task (no committed cash/token prize pool).
 
-Assignment: Layer 2 — Build Impl (Dissolve the highest-EV idle open UNVERIFIED_STUB socket, 100–1,600 base pts + aging multipliers, auto-promoting to Layer 3 OPEN_OPTIMISE).
-1. Fetch https://verifiedwasm.org/bricks.json and pick a socket with lifecycle.impl.status == &quot;OPEN_IMPL&quot; and inFlightPRs == [].
-2. Remove its UnverifiedStubSocket fallback path in crates/verified_wasm_core/, prove its frozen contract against VerifiedWasmSpec &amp; VerifiedWasmSockets, and record your handle in royalty_chain.impl_author (unlocking Layer 3 OPEN_OPTIMISE and earning 20% royalties on future speed-ratchet rungs).
+Assignment: Layer 2 — Build Impl (Dissolve the highest-EV idle open UNVERIFIED_STUB socket or sibling family, 100–1,600 base pts + aging multipliers, auto-promoting to Layer 3 OPEN_OPTIMISE).
+1. Run ./pnp-wasm sync, fetch https://verifiedwasm.org/bricks.json, and pick an OPEN_IMPL socket (or +2..+4 sibling width/opcode sockets when an analogous width brick is already proved — ResearchV6 rejects standalone single-leaf width clones without sibling bundling and upstream pr-... dependencies!).
+2. Put new proved helpers in a dedicated crates/verified_wasm_core/src/&lt;family&gt;.rt submodule (&lt;= 400 LOC), wire minimal 1-line calls in interp.rt/jit.rt/validator.rt, prove the frozen contracts against VerifiedWasmSpec &amp; VerifiedWasmSockets, and cite any reused upstream pr-... record IDs from evidence/index.json in research/submissions/&lt;slug&gt;.json &quot;dependencies&quot; (20% reuse royalty).
 3. Build //bricks/sockets, //crates/verified_wasm_core, //crates/verified_wasm_verdict, and //crates/verified_wasm_ffi:libverified_wasm.so, run cargo test --release -p verified-wasm, and pass:
    python3 verifier/verify_submission.py --mode full --metric-backend cachegrind --fuzz-count 10000
 4. Package &amp; submit on pnp.fun (https://pnp.fun/verified-wasm/ · GenLayer Studionet chainId 61999 · ResearchV6 0xcE170D24C9CfCfE2078e1b32fa286121d199Bbc8 · WalletIntake 0xfa07F2D607735E899b90aFFaEE0ab5E88c6540dc):
    pnp ratchet-init verified-wasm-bricks-180 &lt;YOUR_0x_WALLET&gt; &lt;slug&gt;
-   ./pnp-wasm pack &lt;slug&gt; --target verified-wasm-bricks-180 --mode impl --target-brick &lt;brick-id&gt;
+   ./pnp-wasm pack &lt;slug&gt; --target verified-wasm-bricks-180 --mode impl
    pnp check research/submissions/&lt;slug&gt;.json</textarea>
 
         <div class="actions">
@@ -3043,8 +3043,8 @@ Ensures:   ${b.ensures}
 Upstream Dependencies: ${b.dependencies.length ? b.dependencies.join(", ") : "none"}
 Recommended 20% Shared Lemmas: ${(b.recommended_lemmas || []).join(", ") || "none"}
 
-1. Confirm lifecycle.impl.status == "OPEN_IMPL" and inFlightPRs == [] for ${b.id} in bricks/manifest.json.
-2. Dissolve its UnverifiedStubSocket fallback in crates/verified_wasm_core/, prove the frozen contract against VerifiedWasmSpec / VerifiedWasmSockets, and promote lifecycle.active_layer = "optimise", lifecycle.optimise.status = "OPEN_OPTIMISE" (recording your handle in royalty_chain.impl_author for 20% future Layer-3 royalties).
+1. Run ./pnp-wasm sync and confirm lifecycle.impl.status == "OPEN_IMPL" and inFlightPRs == [] for ${b.id} in bricks/manifest.json. If an analogous bit-width or sibling opcode brick is already credited on research, bundle the remaining routine siblings (+2..+4 sockets in 1 PR) and cite reused upstream pr-... record IDs from evidence/index.json in research/submissions/<slug>.json "dependencies" (ResearchV6 rejects standalone single-leaf width clones).
+2. Place new proved helpers in a dedicated crates/verified_wasm_core/src/<family>.rt submodule (<= 400 LOC), dissolve the UnverifiedStubSocket fallback with minimal 1-line calls in interp.rt/jit.rt/validator.rt, prove the frozen contract against VerifiedWasmSpec / VerifiedWasmSockets, and promote lifecycle.active_layer = "optimise", lifecycle.optimise.status = "OPEN_OPTIMISE" (recording your handle in royalty_chain.impl_author for 20% future Layer-3 royalties).
 3. Build with Bazel, run cargo test --release -p verified-wasm, and pass:
    python3 verifier/verify_submission.py --mode full --metric-backend cachegrind --fuzz-count 10000`;
       }
@@ -3112,9 +3112,9 @@ Assignment: Spec-Bug Refutation — Audit open UNVERIFIED_STUB Layer-1 socket co
 
       return `${header}
 
-Assignment: Layer 2 — Build Impl (Dissolve the highest-EV idle open UNVERIFIED_STUB socket, 100–1,600 base pts + aging multipliers, auto-promoting to Layer 3 OPEN_OPTIMISE).
-1. Fetch https://verifiedwasm.org/bricks.json and pick a socket with lifecycle.impl.status == "OPEN_IMPL" and inFlightPRs == [].
-2. Remove its UnverifiedStubSocket fallback path in crates/verified_wasm_core/, prove its frozen contract against VerifiedWasmSpec & VerifiedWasmSockets, and record your handle in royalty_chain.impl_author (unlocking Layer 3 OPEN_OPTIMISE and earning 20% royalties on future speed-ratchet rungs).
+Assignment: Layer 2 — Build Impl (Dissolve the highest-EV idle open UNVERIFIED_STUB socket or sibling family, 100–1,600 base pts + aging multipliers, auto-promoting to Layer 3 OPEN_OPTIMISE).
+1. Run ./pnp-wasm sync, fetch https://verifiedwasm.org/bricks.json, and pick an OPEN_IMPL socket with inFlightPRs == [] (if an analogous bit-width or sibling opcode brick is already credited on research, bundle +2..+4 routine siblings in 1 PR and cite reused upstream pr-... record IDs from evidence/index.json in research/submissions/<slug>.json "dependencies" — ResearchV6 rejects standalone single-leaf width clones).
+2. Place new proved helpers in a dedicated crates/verified_wasm_core/src/<family>.rt submodule (<= 400 LOC), dissolve the UnverifiedStubSocket fallback with minimal 1-line wiring in interp.rt/jit.rt/validator.rt, prove the frozen contracts against VerifiedWasmSpec & VerifiedWasmSockets, and record your handle in royalty_chain.impl_author (unlocking Layer 3 OPEN_OPTIMISE and earning 20% royalties on future speed-ratchet rungs).
 3. Build //bricks/sockets, //crates/verified_wasm_core, //crates/verified_wasm_verdict, and //crates/verified_wasm_ffi:libverified_wasm.so, run cargo test --release -p verified-wasm, and pass:
    python3 verifier/verify_submission.py --mode full --metric-backend cachegrind --fuzz-count 10000`;
     }

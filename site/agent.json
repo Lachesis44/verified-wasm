@@ -85,6 +85,7 @@
       "open_count": 164,
       "proved_count": 4,
       "total_bricks": 180,
+      "multi_socket_family_bundling": "Supported (+2..+4 sockets per PR). When an analogous bit-width or sibling opcode brick is already credited on research, bundle remaining routine siblings into one PR, cite reused upstream pr-... record IDs in submission dependencies (20% royalty), and place new helpers in dedicated crates/verified_wasm_core/src/<family>.rt submodules.",
       "command": "python3 verifier/verify_submission.py --mode full --metric-backend cachegrind --fuzz-count 10000"
     },
     "optimise": {

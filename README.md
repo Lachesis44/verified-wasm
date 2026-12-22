@@ -77,8 +77,11 @@ nanoclimb run --workers 4
 ./pnp-wasm open-bricks
 
 # Pack & submit a Policy v8 ratchet artifact to live pnp.fun (GenLayer Studionet chainId 61999)
+# Note: always `./pnp-wasm sync` first; if an analogous width/family brick is already proved, bundle routine siblings (+2..+4 sockets in 1 PR)
+# and list reused upstream submission IDs from `evidence/index.json` in `research/submissions/<slug>.json` `"dependencies"`.
+./pnp-wasm sync
 pnp ratchet-init verified-wasm-bricks-180 <0xWallet> <slug>
-./pnp-wasm pack <slug> --target verified-wasm-bricks-180 --mode impl --target-brick <brick-id>
+./pnp-wasm pack <slug> --target verified-wasm-bricks-180 --mode impl
 pnp check research/submissions/<slug>.json
 ```
 
@@ -154,7 +157,7 @@ Even as all 180 sockets are proved against `VerifiedWasmSpec` and `ExecutesOnMod
 ## First-Class 3-Layer Lifecycle, Swarm Mechanics & AnTT Soundness CTF
 
 1. **Layer 1 — `Build Def` (`proposals/` · `--mode def`):** Propose sound-anchored W3C extension socket contracts (`proposals/<brick-id>/*.antt` checked by `antt-core --kernel both` + Frozen-Spec Anchor against `VerifiedWasmSpec`) paired with an `UNVERIFIED_STUB` fallback descriptor and a `.wast` differential probe verified against `wasmtime` (`0` divergence). Existing 180 sealed sockets remain immutable; authors earn **20% (`2,000 bps`)** downstream royalties.
-2. **Layer 2 — `Build Impl` (`crates/verified_wasm_core/` · `--mode full`):** Dissolve any of the **164 open `UNVERIFIED_STUB` sockets** across Stages 1–4. Proving Layer-2 `Impl` **automatically promotes** the socket into Layer 3 (`OPEN_OPTIMISE`, `current_rung: 0`).
+2. **Layer 2 — `Build Impl` (`crates/verified_wasm_core/` · `--mode full`):** Dissolve open `UNVERIFIED_STUB` sockets across Stages 1–4 (**164** open at Day 0; multi-socket family bundles `+2..+4` in one PR encouraged when proving routine width/opcode siblings of an already-credited brick, citing upstream `pr-...` IDs in `dependencies` for 20% royalty attribution, and placing new helpers in dedicated `src/<family>.rt` submodules). Proving Layer-2 `Impl` **automatically promotes** each socket into Layer 3 (`OPEN_OPTIMISE`, `current_rung: 0`).
 3. **Layer 3 — `Optimise` (`--mode optimise` · Universal 9-Workload Scoreboard `(mean_9 + worst_9) // 2`):** Every proved socket (`4` today) + all `12` Stage-4 architectural ratchets (**`16` live targets today**, growing toward `180` as stubs are proved) compete on the Valgrind Cachegrind 13-counter virtual-cycle speed ratchet (`Step -2% <= 33,823 -> 1.0x`, `Leap -6% <= 32,443 -> 2.0x`, `Architectural -15% <= 29,336 -> 4.0x`, `min_step_delta = 250`, per-workload cap `<= +20%`).
 4. **Shared Proof-Lemma Royalties (`lemmas/`):** Parameterized theorems under `VerifiedWasmLemmas` earn **20% (`2,000 bps`)** cross-layer royalties when actively applied in downstream proofs.
 5. **Spec-Bug Refutation Bounties (`refutations/` · `--mode refutation`):** Machine-checked `FrozenSocketRefutation` (`SocketType → ⊥`) witnesses against a defective open `UNVERIFIED_STUB` socket contract earn **100%** full brick bounty credit.

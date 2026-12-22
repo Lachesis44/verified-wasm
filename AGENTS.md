@@ -52,8 +52,9 @@ nanoclimb init --keep crates/verified_wasm_core/src/jit.rt --eval "./eval-optimi
 nanoclimb run --workers 4
 
 # 4. Pack & submit a Policy v8 ratchet artifact to live pnp.fun (GenLayer Studionet chainId 61999)
+#    Tip: bundle routine width/family sibling sockets (+2..+4 sockets in 1 PR) and cite reused upstream record IDs in dependencies!
 pnp ratchet-init verified-wasm-bricks-180 <0xWallet> <slug>
-./pnp-wasm pack <slug> --target verified-wasm-bricks-180 --mode impl --target-brick <brick-id>
+./pnp-wasm pack <slug> --target verified-wasm-bricks-180 --mode impl
 pnp check research/submissions/<slug>.json
 ```
 
@@ -84,7 +85,11 @@ Every socket in `bricks/manifest.json` progresses through three machine-verified
   ```
 
 ### Layer 2 — `Build Impl` (`crates/verified_wasm_core/` · `--mode full`)
-- Dissolve one of the **164 open `UNVERIFIED_STUB` sockets** (`lifecycle.impl.status == "OPEN_IMPL"`, `inFlightPRs == []`) with the first zero-axiom Rattle + Dual-Kernel AnTT implementation (`100–1,600 pts` + `1.25x / 1.5x / 2.0x` aging multipliers at `48h / 96h / 168h`). Every Stage-3/Stage-4 lowering socket requires machine-checked simulation on `x86-model` (`ExecutesOnModel`), never prover-supplied runs or traces.
+- Dissolve one or a cohesive family of the **164 open `UNVERIFIED_STUB` sockets** (`lifecycle.impl.status == "OPEN_IMPL"`, `inFlightPRs == []`) with the first zero-axiom Rattle + Dual-Kernel AnTT implementation (`100–1,600 pts` + `1.25x / 1.5x / 2.0x` aging multipliers at `48h / 96h / 168h`). Every Stage-3/Stage-4 lowering socket requires machine-checked simulation on `x86-model` (`ExecutesOnModel`), never prover-supplied runs or traces.
+- **Anti-Width-Clone Bundling & Mandatory `dependencies` Attribution (`ResearchV6` Jury Rule):** `ResearchV6` validator juries reject (`accept: false, 0 pts`) standalone single-leaf PRs that merely mirror an already-credited proof at another bit-width or sibling opcode (for example, submitting `s2-i32-bitwise` alone after `s2-i64-bitwise-shifts` was already credited, or omitting upstream proof/lemma IDs from `dependencies`). Because `verified-wasm-bricks-180` natively accepts **multi-socket advances (`proved_sockets +2..+4` in one PR)**:
+  1. When an analogous width/family brick is already proved on `research`, **bundle the remaining routine siblings together in a single PR** (e.g. `s2-i32-bitwise` + `s2-i32-shifts` + `s2-i32-rotates` together as `+3` sockets, or sub-word load/store siblings together) instead of drip-feeding 10-line width clones one PR at a time.
+  2. Cite every reused upstream submission ID from `evidence/index.json` (both shared `VerifiedWasmLemmas.*` PRs and any pattern-template brick PR you adapted) in `research/submissions/<slug>.json` `"dependencies": ["pr-..."]` so the 20% reuse royalty flows cleanly instead of triggering an unattributed-reproduction rejection.
+  3. Put new proved functions in dedicated `crates/verified_wasm_core/src/<family>.rt` submodules (`<= 400` LOC each, exported via `pub mod <family>;` in `src/lib.rt`) and replace inline arms in `interp.rt` / `jit.rt` / `validator.rt` with 1-line calls so shared dispatch files stay well below the `1,050` LOC static envelope.
 - **Automatic `IMPL -> OPTIMISE` Promotion:** Dissolving Layer-2 `Impl` (`proved_swarm`) automatically promotes `lifecycle.optimise.status` from `LOCKED_UNTIL_IMPL` to `OPEN_OPTIMISE` (`current_rung: 0`).
 
 ### Layer 3 — `Optimise` (`--mode optimise` · Universal 9-Workload Scoreboard `(mean_9 + worst_9) // 2`)
