@@ -1,0 +1,143 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Verify bounded Wasm operands, memory effects and x86 relative branches",
+  "claim": "This package integrates the credited 42-socket implementation and four additional state contracts from #112. Ten further contracts cover four scalar decoding tasks, four interpreter memory operations and two x86 control transfers. Function indices consume the complete section in declaration order. The value-type classifier separates recognition from feature policy. A successful local-group read determines the expanded types, remaining declaration budget and exact body suffix. Memory operands consume two bounded ULEB32 fields under the opcode alignment limit. The interpreter helpers return the specified value or memory trap for i32.load8_u, i32.load16_s and i64.load. The i32.store helper proves the whole resulting byte array on success and unchanged memory on failure. Near conditional jumps emit six bytes for each supported condition and signed i32 displacement. The relocation patcher updates exactly four bytes when the endpoints fit and preserves the buffer on range rejection.",
+  "novelty": "The index and local readers divide the count without allocating from an unchecked declaration. A zero-repetition group still consumes a type tag. Memory proofs keep the widened address until the full byte window is known to fit. This makes partially fitting stores precise even at the last byte. For x86, the conditional encoder establishes prefix preservation, suffix-independent decoding and fetch at the instruction address. The proof separates taken and fall-through transitions. The relocation proof permits arbitrary previous field bytes, connects both forward and backward displacements to the destination and relates the mutated image to execution of an E9 jump. The live JIT uses the encoder at conditional reservations and checks field and target bounds before linking. Independent test runs on a single binary checked 940 failed stores with unchanged memory, 648 traps after a successful store, and 2,564 edges across 33 generated modules. The edge suite compared 20,952 interpreter and JIT receipt pairs plus 1,713 V8 calls. The independently submitted #130 also declares label patching. Here the theorem follows the linked E9 image through instruction fetch and control transfer.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/19",
+      "relationship": "Our earlier RelativeJump proof supplies jump_rel32. This integration exposes its byte image and relates it to a mutable displacement. The original jump theorem remains prior work. This package also carries our prior logical, multiplication, shift and rotate proofs from #15 and #17, including the LogicalOps, CountCL and SignedShift32 modules absent from the pinned image."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/94",
+      "relationship": "The SfiDecode proof provides a model for prefix and suffix handling. Keep both credited guarded memory lowerings and their existing proofs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/8",
+      "relationship": "The bounded cursor and byte lookup arguments reuse brilliantnodes’ StartSection module. The new readers compose those arguments for multiple fields."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/70",
+      "relationship": "Keep the memory typechecker and its alignment tables. Validate the memory index before using the bounded operand decoder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/71",
+      "relationship": "Keep cruzlxyz’s section framing and ordering checks. The index vector consumes the full section that these checks delimit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/81",
+      "relationship": "The public manifests of #81 and #130 both list value type decoding. PR #130 also lists label patching. Our classifier, feature filter and relocation proof were developed independently. This package leaves DataCount unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/103",
+      "relationship": "An earlier version at 5affacdb39ae listed the function-section and three load sockets. That PR has since changed direction. Our independent implementation uses IndexVector and the caller’s exact section slice for decoding, with separate whole-window memory results. No code from that artifact is included."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/97",
+      "relationship": "Retain ujfbeohmtahl’s library entries and exports along with the previously credited shared modules, including the validator library in #107. No new library metric is claimed."
+    }
+  ],
+  "research_direction": "Relate decoder cursors, interpreter byte windows and branch displacements to the exact bytes that execution consumes or changes.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/112",
+        "title": "Interpreter state transitions",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Integrate the independently credited frame, global, parametric and memory size and growth steps with the active interpreter.",
+        "priority_evidence": "Credited as pr-112-35b4900f3bdd-de037f2903b6 before this integration."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/80",
+        "title": "Checked division control transfers",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Use DivRemLink and DivRemArrive for the byte patch, signed relative displacement and jump destination arguments.",
+        "priority_evidence": "Credited as pr-80-7868b125a147-d320158a9ac2 before this integration."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/75",
+        "title": "x86 extension stream proofs",
+        "authors": [
+          "akwayi20"
+        ],
+        "relationship": "Reuse the emitted suffix and instruction stream results from the credited x86 extension proofs.",
+        "priority_evidence": "Credited as pr-75-b2c4f08d1d0a-b40f2b2218c0 before this integration."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/42",
+        "title": "Little-endian word identities",
+        "authors": [
+          "akwayi20"
+        ],
+        "relationship": "Reuse LeImmProofs for byte decomposition and reconstruction in the memory result proofs.",
+        "priority_evidence": "Credited as pr-42-2d69fd4a395a-8b3e9156e6a0 before this integration."
+      }
+    ],
+    "discovery_basis": "We traced the live decoder, interpreter and linker against the frozen contracts. The new proofs were developed independently of unmerged competing implementations. We compared socket IDs to identify overlaps. Original authors and existing library exports remain in the artifact."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-bricks-180",
+    "artifact_path": "research/artifacts/wasm-memory-operands-and-linked-x86-branches.json",
+    "reproduce": "Run pnp check research/submissions/wasm-memory-operands-and-linked-x86-branches.json and pnp preflight PR_NUMBER --wait. In the verified-wasm-v1 overlay run the cumulative full checker with 10,000 fuzz modules and Cachegrind. Inspect decoder.rt, validator.rt, interp.rt and jit.rt for live callers. Review FunctionSection, ValueType, LocalGroups, MemArg, Loads, Stores, BranchEnc, Reloc and RelocBytes alongside the frozen semantics."
+  },
+  "dependencies": [
+    {
+      "id": "pr-110-8d93f0576b7b-f1609333d2af",
+      "use": "Retain the credited integer operations and their use in the interpreter together with the accumulated JIT and decoder code.",
+      "importance": "The 42-socket implementation provides the integrated integer behavior that memory and control tests must preserve."
+    },
+    {
+      "id": "pr-112-35b4900f3bdd-de037f2903b6",
+      "use": "Integrate the independently credited frame, global, parametric and memory size and growth steps with the active interpreter.",
+      "importance": "These steps supply four more existing sockets. Their state relations remain intact across the new memory helper dispatch."
+    },
+    {
+      "id": "pr-95-f97e324e70c8-83b6e07865ea",
+      "use": "Instantiate LocalRuns with the enabled scalar value types, 4096 locals and the declared group count. Use its split and prefix results to recover the exact unread suffix.",
+      "importance": "Separating group count from expanded length lets a zero-repetition declaration consume its type byte without allocating a local."
+    },
+    {
+      "id": "pr-74-13ee6ba93022-937740f28c1f",
+      "use": "Use IndexVector.decode_indices and its split and cons theorems to relate the runtime loop to the declared number of indices.",
+      "importance": "The section succeeds only when the ordered indices consume the complete payload."
+    },
+    {
+      "id": "pr-80-7868b125a147-d320158a9ac2",
+      "use": "Use DivRemLink and DivRemArrive for the byte patch, signed relative displacement and jump destination arguments.",
+      "importance": "The branch field names a displacement from its end. Computing a target from the opcode start would be wrong on both forward and backward edges."
+    },
+    {
+      "id": "pr-75-b2c4f08d1d0a-b40f2b2218c0",
+      "use": "Reuse the emitted suffix and instruction stream results from the credited x86 extension proofs.",
+      "importance": "These results let the new conditional encodings retain an arbitrary prefix and arbitrary trailing bytes."
+    },
+    {
+      "id": "pr-42-2d69fd4a395a-8b3e9156e6a0",
+      "use": "Reuse LeImmProofs for byte decomposition and reconstruction in the memory result proofs.",
+      "importance": "The little-endian identities connect the byte order in the store and load helpers to the bits of the frozen values."
+    },
+    {
+      "id": "pr-66-aebfc0a05544-e7b4ae8e1a38",
+      "use": "Reuse the checked ULEB prefix reader and Prefix proof in function indices, memory arguments and local counts.",
+      "importance": "Each bounded read supplies a value and a cursor for the next field, including when a field is valid but its successor is truncated."
+    }
+  ],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars directed the research. Codex and subagents developed the ten decoder, interpreter and branch contracts, integrated the two credited implementations and tested the combined runtime. Earlier work from #110 and the separately submitted #112 is preserved with its original credit.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Parallel proofs, native differential tests and dual-kernel verification"
+    },
+    "wallet": "0x9749f3ae9865a4723105D4c518696aF6397A6067"
+  },
+  "limitations": "The local-group theorem covers successful parses with a 4096 declaration budget excluding parameters. Separate checks handle parameter totals, type-index existence and diagnostic order. SIMD remains unsupported. The memory contracts cover only the named interpreter helpers. They exclude other widths, JIT lowering, fuel and rollback of earlier writes after a later trap. Conditional execution uses separate model results with address and machine-state hypotheses. Relocation assumes an in-bounds four-byte field and target at or before image end, with field end and target below 2^31 for acceptance. Execution of the mutated image covers an E9 jump to a distinct destination under the frozen sandbox assumptions. Calls, patched conditional execution, trap-pad semantics and correctness of the complete linker remain outside that result."
+}
