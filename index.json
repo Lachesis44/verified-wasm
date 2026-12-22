@@ -17,6 +17,23 @@
       "targets": "verified wasm artifact sha256 a0a6568594a1971708840a9aebe5e689f4d5f12aea8e641330cd66e7522b2c proven equivalent the pinned reference c0b6b95d6004d4f99a0b46ad06d2cd9fadc6f3edd9b174a61cf59ade31a784f ratchet stage1 validator x86 with",
       "status": "credited",
       "points": "325",
+      "walletTotalPoints": {
+        "impact_points": "0",
+        "initial_points": "6975",
+        "mode": "contribution points on this Intelligent Contract",
+        "note_points": "0",
+        "points": "6975",
+        "problem": "verified-wasm",
+        "returned_points": "1395",
+        "total_award_budgets": "10075",
+        "total_awarded": "10075",
+        "total_impact_points": "0",
+        "total_initial_points": "10075",
+        "total_note_points": "0",
+        "total_reserved_points": "0",
+        "total_returned_points": "2015",
+        "transferable": false
+      },
       "awardBudget": "325",
       "initialPaid": "260",
       "impactReserve": "65",
@@ -35,9 +52,9 @@
       "dependencies": [],
       "report": "reports/pr-65-170741adff0a-42af52d38345.json",
       "run": "https://github.com/MuncleUscles/verified-wasm/actions/runs/51067052773",
-      "updatedAt": "2026-12-22T14:05:41.555Z",
+      "updatedAt": "2026-12-22T14:05:45.502Z",
       "commentId": 7952334510,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-59-e583039ba8cb-7d041595f74d",
