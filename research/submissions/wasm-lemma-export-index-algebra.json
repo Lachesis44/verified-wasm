@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Add VerifiedWasmLemmas.ExportIndexAlgebra + EngineConfigAlgebra (17 -> 20)",
+  "claim": "Extends the shared lemma library to 20 modules, preserving every credited module byte-identical, advancing verified-wasm-lemmas (verified_shared_lemmas) from live best 17 to 20 with zero axioms under Dual-Kernel AnTT. New modules: ExportIndexAlgebra (exact per-descriptor export_valid characterization, export validity under function-section append, first-index validity) and EngineConfigAlgebra (exact float-gating characterization for value/block types, float-gate dichotomy, inductive parameter-list gating with append composition). Carries forward TypeIndexResolve, FuncSigResolve, MemByteCompose, AlignWidthAlgebra from PR #104 cumulatively.",
+  "novelty": "First shared modules factoring export descriptor index validity and engine float-gate configuration algebra. Distinct from LimitsAlgebra (PR #93), SigStepAlgebra (PR #96), PopcntBounds (PR #100); none characterizes export_valid or type_allowed/bt_allowed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/104",
+      "relationship": "Own 18-module submission in judging; carried forward cumulatively with two further new modules to stay ahead of the moving frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/blob/340ffbb/spec/src/Validation.antt",
+      "relationship": "Frozen export_valid / type_allowed / bt_allowed definitions proved about here."
+    }
+  ],
+  "research_direction": "Export-index validity and engine float-gate configuration algebra for verified WebAssembly validation",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/104",
+        "title": "VerifiedWasmLemmas 18-module library",
+        "authors": [
+          "VerifiedWasm contributors"
+        ],
+        "relationship": "Standing library extended cumulatively to 20 modules.",
+        "priority_evidence": "Open research PR #104."
+      }
+    ],
+    "discovery_basis": "Stage-1 validator proofs repeatedly need export descriptor validity and float-gate characterization; factored into two shared modules. Dedup checked open PRs through #106 on 2026-12-22."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-lemma-export-index-algebra.json",
+    "reproduce": "./pnp-wasm pack wasm-lemma-export-index-algebra --target verified-wasm-lemmas packs your VerifiedWasm edits into research/artifacts/wasm-lemma-export-index-algebra.json; pnp check research/submissions/wasm-lemma-export-index-algebra.json runs the <5ms static Rattle/AnTT anti-slop gate; pnp preflight PR_NUMBER --wait runs the pinned isolated VerifiedWasm 5-gate verifier (Bazel Rattle + antt-core --kernel both + W3C .wast + 10k wasm-smith vs wasmtime + 9-workload Cachegrind).",
+    "ratchet": "verified-wasm-lemmas"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ef81C58221B09FC01F0e0191b7CE8A4a33759F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lachesis44 and Muse authored ExportIndexAlgebra and EngineConfigAlgebra with zero-axiom Dual-Kernel AnTT theorems extending VerifiedWasmLemmas to 20 modules.",
+    "agent": {
+      "harness": "claude-code"
+    }
+  },
+  "limitations": "Adds two shared lemma modules (17 -> 20) without modifying runtime .rt files or frozen spec; all previously credited modules preserved. Rattle and AnTT are research previews."
+}
