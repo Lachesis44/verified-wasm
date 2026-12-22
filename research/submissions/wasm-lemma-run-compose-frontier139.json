@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Add twelve VerifiedWasmLemmas modules: run composition + consumer, validator/semantics algebra (127 -> 139)",
+  "claim": "Twelve new VerifiedWasmLemmas modules on the standing 127-module credited union (PR #109 frontier, preserved verbatim), advancing verified_shared_lemmas 127 -> 139. Flagship ModelRunCompose, verbatim: `executes_on_model_trans : (cpu : CpuModel) (sb : SandboxRegions) (bytes : List Byte) (stop : U64) {a b c : X86MachineState} {xs ys : List MemoryAccess} -> ExecutesOnModel cpu sb bytes stop a b xs -> ExecutesOnModel cpu sb bytes stop b c ys -> ExecutesOnModel cpu sb bytes stop a c (xs ++ ys)`, by induction on the first run derivation, plus executes_on_model_final_rip, executes_on_model_at_stop_frozen, single-step and three-run composition. Downstream consumer JitRunConsumer imports ModelRunCompose/ModelWpBudget/FetchDecodeBounds: contained_run_trans/contained_run_trans3 join contained chunk runs into the single contained ExecutesOnModel run Theorem1_SandboxContainment.every_run_contained_and_abi_safe and Stage3ChunkSimulationSocket consume; model_wp_padded_contained_run turns an exact-step chunk WP padded to any larger budget into a concrete contained run ending at the stop rip. ModelWpBudget: model_wp_budget_suc/add/le budget weakening by induction through baseline prog_wp_mono. FetchDecodeBounds: fetch_decode_none_outside, fetch_decode_some_in_range, fetch_decode_step_len_le, read_code_loc_length/append. Validator/semantics algebra: SigStepAlgebra (step_sig length and finish-frame laws beyond the credited compose face), SelectAlgebra (select_concrete/mismatch, condition-not-i32, polymorphism absorption), ValMatchAlgebra (default_vals_match_types, vals_match_types cons/nil/append iff), WasmVal64Codec (decode/encode roundtrips, v128 truncation, i32 high-clearing), GlobalsMemAlgebra (read_globals_mem length/append/type-matching), SandboxAccessAlgebra (sandbox read/write symmetry, execute iff code window, flat_translate fault iff), RelopFiberAlgebra (relop_result_fiber exact outcome fibers, order swaps), LoadStoreCodecAlgebra (decode_load_has_type, mem_byte_width_classification, encode length classifications). Credit rests on these twelve new modules only; the 127 previously credited modules are preserved unchanged solely so the ratchet does not regress. Zero axioms, zero holes; local Dual-Kernel AnTT check over all modules passes with 0 rejected, 0 holes.",
+  "novelty": "First ExecutesOnModel run-composition and ModelWp budget-weakening algebra for the frozen Stage-3 spec (transitivity with exact trace concatenation, final-rip/at-stop invariants, budget suc/add/le, fetch range bounds) with an in-bundle downstream consumer assembling contained chunk runs for Theorem1_SandboxContainment, plus exact-fiber validator/semantics algebra (select/val-match fibers, sandbox access iff characterisations, relop outcome fibers, load/store and WasmVal64 codec roundtrips, globals-memory read algebra) not covered by any credited module in the 127-module union. Baseline LoweringProofs has only the WP-to-run bridge and postcondition monotonicity; no credited module composes ExecutesOnModel runs or weakens ModelWp budgets.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/109",
+      "relationship": "Merged live-best 127-module lemma rung credited 1200 points; its modules and the full credited union are preserved unchanged here only to not regress the ratchet, no credit claimed for them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/146",
+      "relationship": "Merged 108-module rung inside the preserved union; unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/124",
+      "relationship": "Merged 54-module rung inside the preserved union; unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/blob/main/spec/src/X86JitSpec.antt",
+      "relationship": "Frozen spec defining ExecutesOnModel, ModelWp, fetch_decode_at_rip and Theorem1_SandboxContainment, whose composition/budget/bounds algebra is proved here."
+    }
+  ],
+  "research_direction": "Stage-3 x86-model JIT simulation composition algebra plus exact-fiber validator/semantics lemma library",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/109",
+        "title": "Deep JIT/x86-model invariant and validator/semantics modules on credited union, frontier 127 (PR #109)",
+        "authors": [
+          "VerifiedWasm contributors"
+        ],
+        "relationship": "Live-best 127-module lemma frontier preserved cumulatively; new credit rests on the twelve new modules.",
+        "priority_evidence": "Merged and credited on research as pr-109-b00ac5cd96a3-bc8c318e301b."
+      }
+    ],
+    "discovery_basis": "Chunked Stage-3 lowering proofs produce per-chunk ExecutesOnModel runs and exact-step ModelWp proofs, but the frozen spec and credited union provide no run transitivity, no ModelWp budget weakening and no fetch range bounds, so Theorem1-shaped single contained runs cannot be assembled from chunks; likewise several validator exact fibers were missing from the shared library."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-lemma-run-compose-frontier139.json",
+    "reproduce": "Run pnp check research/submissions/wasm-lemma-run-compose-frontier139.json. Overlay onto the pinned baseline and run python3 verifier/verify_submission.py --mode static-and-antt; local antt check --no-cache lemmas/src passes over all modules.",
+    "ratchet": "verified-wasm-lemmas"
+  },
+  "dependencies": [
+    {
+      "id": "pr-109-b00ac5cd96a3-bc8c318e301b",
+      "use": "Preserved its credited modules and the full 127-module credited union unchanged.",
+      "importance": "Without preserving the PR #109 live-best 127 rung the bundle metric would not beat the live best and the twelve new modules could not be credited on this ratchet."
+    },
+    {
+      "id": "pr-146-27628fe20c96-70e9f4a342ba",
+      "use": "Preserved its credited frame-composition modules unchanged inside the cumulative union.",
+      "importance": "Keeps the cumulative frontier intact so no credited module is dropped."
+    },
+    {
+      "id": "pr-124-20ce887df162-199a63553f0e",
+      "use": "Preserved its eight credited algebra modules unchanged inside the cumulative union.",
+      "importance": "Keeps the cumulative frontier intact so no credited module is dropped."
+    },
+    {
+      "id": "pr-107-c1316b3eae68-8fb3e19cc637",
+      "use": "Preserved its credited validator-algebra modules unchanged and reused ExecModelProps.all_accesses_contained_append inside JitRunConsumer.contained_run_trans.",
+      "importance": "The consumer theorem's containment half is exactly this credited append lemma applied to the composed run trace."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "fretheimkariotis340387-hash and Muse authored twelve new VerifiedWasmLemmas modules (ModelRunCompose, JitRunConsumer, ModelWpBudget, FetchDecodeBounds, SigStepAlgebra, SelectAlgebra, ValMatchAlgebra, WasmVal64Codec, GlobalsMemAlgebra, SandboxAccessAlgebra, RelopFiberAlgebra, LoadStoreCodecAlgebra); the 127 previously credited modules are preserved unchanged."
+  },
+  "limitations": "Adds twelve shared lemma modules on the preserved credited union (127 -> 139) without modifying runtime .rt files or the frozen spec; downstream Stage-3 socket proofs import the new modules directly. Rattle and AnTT are research previews."
+}
