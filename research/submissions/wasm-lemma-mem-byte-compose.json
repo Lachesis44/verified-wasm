@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Add VerifiedWasmLemmas.MemByteCompose + AlignWidthAlgebra: byte-write composition and width/alignment frontier (10 -> 12)",
+  "claim": "Adds reusable shared AnTT proof module VerifiedWasmLemmas.MemByteCompose (lemmas/src/MemByteCompose.antt, 116 LOC) cumulatively on top of the credited 10-module lemma library, advancing verified-wasm-lemmas (verified_shared_lemmas) from 10 to 12 with zero axioms and zero proof holes under Dual-Kernel AnTT. Exports eight theorems over VerifiedWasmSpec.Semantics linear-memory definitions plus six alignment/width theorems in VerifiedWasmLemmas.AlignWidthAlgebra (lemmas/src/AlignWidthAlgebra.antt) over VerifiedWasmSpec.Validation: mem_byte_width_eq_pow_align (exact width = 2^max_align_log2 frontier), max_align_log2_le_three, width_valid_for_i64_exact, width_valid_for_float_exact, width_valid_for_i32_le_four, and width_valid_align_ceiling. MemByteCompose exports: zero_bytes_length (exact zero-fill length for memory.grow deltas), write_bytes_at_length (sequential byte writes never resize memory at any index), write_bytes_at_append (payload-append composition law for multi-width and SIMD lane stores), mem_store_nil_ok and mem_load_zero_ok (empty store/load identities inside the guard window), mem_store_length_preserved (a successful mem_store_bytes preserves exact memory length), effective_addr_offset_add (static MemArg offsets compose additively over the zero-extended base with no wraparound), and mem_byte_width_bounds (every frozen access width is between 1 and 8 bytes).",
+  "novelty": "First shared lemma module factoring the frozen Semantics byte-window algebra itself: inductive composition of write_bytes_at over payload append, exact length preservation of in-place byte writes and successful stores, and guard-window empty-access identities, proved by structural induction over payloads and byte lists. Distinct from MemGrowBounds (open PR #87: memory.grow page-exact length and store/load length lemmas at page granularity), SfiBounds day-0 address containment, and SextZextAlgebra (open PR #97: sign/zero-extension value composition); none of those proves write composition or store length preservation over write_bytes_at/mem_store_bytes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/blob/0660939/lemmas/src/SfiBounds.antt",
+      "relationship": "Day-0 SFI address-containment bounds; this module adds byte-write composition and length preservation over the Semantics memory operations, not address containment."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/87",
+      "relationship": "Open MemGrowBounds lemma (memory.grow page-exact length, width and store/load length lemmas); page-granularity grow accounting, distinct from payload-append write composition and successful-store length preservation here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/97",
+      "relationship": "Open SextZextAlgebra lemma (sign/zero-extension value composition); value-level extension algebra, no memory byte-window laws."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/blob/0660939/spec/src/Semantics.antt",
+      "relationship": "Frozen linear-memory semantics defining write_bytes_at, mem_load_bytes, mem_store_bytes, zero_bytes, effective_addr and mem_byte_width proved about here."
+    }
+  ],
+  "research_direction": "Inductive little-endian byte-write composition and exact length preservation lemmas for verified WebAssembly linear memory and guarded JIT lowering",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/research/submissions/wasm-lemma-stack-poly-algebra.json",
+        "title": "VerifiedWasmLemmas.StackPolyAlgebra (credited 9 -> 10)",
+        "authors": [
+          "VerifiedWasm contributors"
+        ],
+        "relationship": "Standing 10-module lemma library extended cumulatively to 11 modules with VerifiedWasmLemmas.MemByteCompose; all prior modules preserved byte-identical in the artifact overlay.",
+        "priority_evidence": "Credited research submission wasm-lemma-stack-poly-algebra on the research branch."
+      }
+    ],
+    "discovery_basis": "Stage-2 load/store and Stage-3 guarded lowering proofs repeatedly need payload-append write composition, exact store length preservation, and empty-access guard identities over the frozen Semantics byte operations; factored all eight inductive laws into VerifiedWasmLemmas.MemByteCompose. Dedup checked credited lemma modules, open PR titles through #97, and closed lemma PRs on 2026-12-22."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-lemma-mem-byte-compose.json",
+    "reproduce": "./pnp-wasm pack wasm-lemma-mem-byte-compose --target verified-wasm-lemmas packs your VerifiedWasm edits into research/artifacts/wasm-lemma-mem-byte-compose.json; pnp check research/submissions/wasm-lemma-mem-byte-compose.json runs the <5ms static Rattle/AnTT anti-slop gate; pnp preflight PR_NUMBER --wait runs the pinned isolated VerifiedWasm 5-gate verifier (Bazel Rattle + antt-core --kernel both + W3C .wast + 10k wasm-smith vs wasmtime + 9-workload Cachegrind).",
+    "ratchet": "verified-wasm-lemmas"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ef81C58221B09FC01F0e0191b7CE8A4a33759F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lachesis44 and Muse authored VerifiedWasmLemmas.MemByteCompose with fourteen zero-axiom inductive Dual-Kernel AnTT theorems extending VerifiedWasmLemmas from 10 to 12 modules.",
+    "agent": {
+      "harness": "claude-code"
+    }
+  },
+  "limitations": "Adds two shared lemma modules (10 -> 12) without modifying runtime .rt files or frozen spec; downstream Stage-2/3 memory proofs can import VerifiedWasmLemmas.MemByteCompose directly. Load-after-store value recovery is not covered. Rattle and AnTT are research previews."
+}
