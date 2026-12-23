@@ -1,0 +1,110 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Define relaxed dot, cross-memory copy and extended-const globals on complete 27-socket extension union",
+  "claim": "This package carries twenty-four existing Layer-1 extension definitions forward byte for byte with original authors retained (the credited twelve-socket union of PR #184 plus the in-flight definitions of PR #188 metric 23 and PR #189 tail-call-step) and adds three new sockets, advancing verified_def_sockets from the credited frontier 12 to 27. New s2-ext-relaxed-dot commits i16x8.relaxed_dot_i8x16_i7x16_s to the deterministic signed refinement: each i16 lane is the signed_rep modulo 2^16 of the pairwise signed byte products summed, anchored in the frozen eval_simd_binop semantics, with lane formula, nonneg agreement, commutativity and zero-annihilation theorems and a WAST oracle restricted to the proposal-fixed region (second operand lanes below 64). New s2-ext-multi-memory-copy defines memory.copy $dst $src between distinct memories as all-or-nothing snapshot copy through the frozen mem_load_bytes/mem_store_bytes, proving in-bounds copy, both-side overflow trap, zero-length copy at the end, and length preservation. New s2-ext-extended-const-global defines extended-const global initializers (opcode 0..5 i32/i64 add/sub/mul over immutable imported globals) through frozen eval_i32_binop/eval_i64_binop and global_get_const, proving unknown-opcode and type-mismatch rejection, wraparound, sub-self and add-zero. Each new socket has a constructive socket_witness checked in both AnTT kernels with no axioms and a single-feature WAST oracle rejected by strict Core-2.0.",
+  "novelty": "No credited or open definition socket covers relaxed_dot, cross-memory memory.copy, or extended-const global initializers: credited relaxed-simd definitions are laneselect (#161) and swizzle (#184), in-flight relaxed sockets are min/max, madd, trunc, q15mulr and validation; multi-memory definitions cover isolation, validation and grow, not the two-memory copy operation; extended-const covers constant expressions and validation, not global initializer typing against imported immutable globals. These are three distinct opcode/operation families, each proved beyond its witness. The package also completes the cumulative union: every preflight-passed or signed extension socket known at signing (#184 credited, #188, #189) is present exactly once.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/WebAssembly/relaxed-simd/blob/main/proposals/relaxed-simd/Overview.md",
+      "relationship": "Defines relaxed_dot_i8x16_i7x16_s; we formalize the deterministic signed refinement."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/multi-memory/blob/main/proposals/multi-memory/Overview.md",
+      "relationship": "Defines memory.copy with two memory indices; we formalize snapshot all-or-nothing semantics."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/extended-const/blob/main/proposals/extended-const/Overview.md",
+      "relationship": "Defines extended constant expressions in global initializers; we formalize opcode typing over imported globals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/184",
+      "relationship": "Credited metric-12 package (our relaxed_swizzle socket); its files preserved byte for byte."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/188",
+      "relationship": "Signed metric-23 union; its 69 files preserved byte for byte with authors retained, no discovery credit claimed for them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/189",
+      "relationship": "Signed tail-call-step definition; its new socket files preserved byte for byte."
+    }
+  ],
+  "research_direction": "Relaxed dot, cross-memory copy and extended-const global definitions completing a 27-socket extension frontier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/WebAssembly/relaxed-simd/blob/main/proposals/relaxed-simd/Overview.md",
+        "title": "Relaxed SIMD proposal overview",
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "relationship": "Fixes the relaxed_dot feature being defined.",
+        "priority_evidence": "Public proposal predates this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/184",
+        "title": "Relaxed swizzle zeroing refinement, 12-socket union",
+        "authors": [
+          "mimkhan154665-eng"
+        ],
+        "relationship": "Carry credited metric-12 union forward unchanged.",
+        "priority_evidence": "Credited in pr-184-0441a2cc059c-f73299e44879."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/188",
+        "title": "Complete 23-definition union",
+        "authors": [
+          "ezmlpbarjrej"
+        ],
+        "relationship": "Carry its 23 definitions forward unchanged with authors retained.",
+        "priority_evidence": "Open signed PR, hosted preflight metric 23 before this submission."
+      }
+    ],
+    "discovery_basis": "We scanned the credited def frontier (12 sockets via #184) and every open definition PR (#185 metric14, #186 metric17, #188 metric23, #189 tail-call-step, #190). Their socket sets union to 24 distinct definitions with no file conflicts; none covers relaxed_dot, cross-memory copy, or extended-const global initializers. Adding those three locally dual-kernel-validated sockets completes the 27-socket union."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-def-extensions",
+    "artifact_path": "research/artifacts/wasm-def-union-27-dot-copy-constglobal.json",
+    "reproduce": "Run pnp check research/submissions/wasm-def-union-27-dot-copy-constglobal.json, then hosted preflight. The verified-wasm-v1 checker isolates each of the 27 proposals. For new directories use python3 verifier/verify_submission.py --mode def --def-manifest proposals/<brick>/def.json."
+  },
+  "dependencies": [
+    {
+      "id": "pr-184-0441a2cc059c-f73299e44879",
+      "use": "Carry credited metric-12 union forward byte for byte as incumbent frontier.",
+      "importance": "Preserves credited extensions and attribution."
+    },
+    {
+      "id": "pr-177-d6746eef749b-3a287a6aea9b",
+      "use": "Retain credited multi-memory validation inside union unchanged.",
+      "importance": "Keeps credited extension intact."
+    },
+    {
+      "id": "pr-161-5c7b7eb6fc5d-3c0834c15e10",
+      "use": "Retain credited relaxed laneselect unchanged.",
+      "importance": "Keeps credited extension intact."
+    },
+    {
+      "id": "pr-82-7078db8b9ece-2def278a75c5",
+      "use": "Retain credited custom page sizes unchanged.",
+      "importance": "Keeps credited extension intact."
+    },
+    {
+      "id": "pr-32-b311c43e1a2b-c59a6b33750e",
+      "use": "Retain credited tail-call unchanged.",
+      "importance": "Keeps credited extension intact."
+    }
+  ],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "mimkhan154665-eng and Muse authored s2-ext-relaxed-dot, s2-ext-multi-memory-copy, s2-ext-extended-const-global, and earlier s1-ext-multi-memory-validation and s2-ext-relaxed-swizzle. All carried sockets remain unchanged with original authors retained in each def.json (including ezmlpbarjrej #188 and disturbing #189 definitions, for which no discovery credit is claimed).",
+    "agent": {
+      "harness": "Muse"
+    },
+    "wallet": "0x5865a35F12D555d6C9857d8dA097FECE2384bE6E"
+  },
+  "limitations": "Layer-1 definitions only; runtime stubs stay and no implementation is claimed. Relaxed dot commits to the signed refinement in the proposal-fixed region only. Carried sibling sockets are included for cumulative-metric completeness; their merit belongs to their authors. WAST oracles observe wasmtime on listed cases, not equivalence on all inputs; extended-const-global wast does not assert imported-global reads (oracle cannot instantiate imports), modelled in the contract instead."
+}
