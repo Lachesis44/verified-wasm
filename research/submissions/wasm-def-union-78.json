@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Define custom-page and multi-memory atomic bounds and 192-bit comparison on complete 75-definition union (48 -> 78)",
+  "claim": "verified-wasm-def-extensions 48 (credited, PR205) -> 78: complete public union of the 75 definitions in open PR222 (credited 48 plus open unions through PR222, incl. this author's custom-page init/load-store, multi-memory init-fill/init-fill-typing and data.drop/elem.drop typing; original def.json authors retained, NO discovery credit for those 75; the extended-const offset/mul/tree wast oracles are repaired to constant-only expressions) + 3 NEW own sockets by rojinasharkar55-eng, exact statements/proofs below.\nNEW s2-ext-custom-page-sizes-atomic-bounds Stage2CustomPageAtomicBoundsExtSocket{atomic_ok,exact_atomic_ok}: exact_atomic_ok:(pages size)(w:MemWidth)(addr offset)->atomic_ok pages size w addr offset = ((if size<=b1 then 1<=b size else 65536<=b size && size<=b65536) && width_valid_for i32 w32 && ((addr+offset)%mem_byte_width w <=b 0) && (addr+offset+mem_byte_width w <=b pages*size) && (max_align_log2 w <=b 3)). Witness cps_atomic_ok_of (exact refl). Proved: 16 one-byte pages, aligned w32 at 12 accepted, at 13 rejected, addr8+offset4 accepted, page size 2 rejected, core 1x65536 w64 at 65528 accepted and 65529 rejected (refl unfolding mem_byte_width/width_valid_for/max_align_log2). WAST 16 one-byte pages, aligned i32 store/load flush at 12..16, traps at 16.\nNEW s2-ext-multi-memory-atomic-bounds Stage2MultiMemoryAtomicBoundsExtSocket{atomic_ok,exact_atomic_ok}: exact_atomic_ok:(pages_list)(idx)(w)(addr offset)->atomic_ok pages_list idx w addr offset = elim (List.get? pages_list idx) [none->false | some pages->width_valid_for i32 w32 && ((addr+offset)%mem_byte_width w <=b 0) && (addr+offset+mem_byte_width w <=b pages*(8192*mem_byte_width w64)) && (max_align_log2 w <=b 3)]. Witness mm_atomic_ok_of (exact grind_qf). Proved: pages [1,2], aligned w64 at 131064 accepted at idx1 and rejected at idx0, unknown idx2 byte access rejected, misaligned 131065 rejected, byte at 131071 accepted (refl). WAST two memories 1/2 pages, i64 store/load flush at 131064 in $b, same access traps in $a, assert_invalid unknown memory index.\nNEW s2-ext-wide-arithmetic-compare192 Stage2WideArithmeticCompare192ExtSocket{lt_u,lt_s,eq192,exact_lt_u,exact_lt_s,exact_eq192}: lt_u decides on high limb, then middle on high equality, then low on middle equality, each via <b and <=b both ways, conjoined with width_valid_for i64 w64; lt_s orders a high limb >=2^63 below every non-negative high limb and otherwise as lt_u; eq192 is <=b both ways in all three limbs. Witnesses lt192_u_of/lt192_s_of/eq192_of (exact refl). Proved: high decides over maximal lower limbs, middle decides on high equality, low decides on middle equality, signed negative high first, unsigned negative high last, eq192 middle mismatch rejected and equal limbs accepted (refl). WAST add128/sub128 carry and borrow probes.\nVerified locally: all 78 contracts antt check exit0 in DefProposalCheck pin (own three --no-cache, 10/8/12 decl); no axiom/sorry/admit, lines <=320, all w3c_proposal in the 7 enrolled proposals.",
+  "novelty": "New increment is only the 3 sockets above. Custom-page atomic bounds: carried custom-page sockets bound scalar load/store ends and copy/fill/init ranges at pages*page_size with no alignment requirement, and the carried memory64 atomic-bounds socket fixes alignment only against pages*65536; here natural alignment and the pages*page_size capacity must hold together, so a one-byte-page memory rejects an access a Core memory of the same page count admits. Multi-memory atomic bounds: carried sockets type atomic load/store at an index and bound indexed scalar/bulk ranges, but none fixes the run-time alignment bound against the selected memory alone; here the identical aligned access fits the two-page memory and traps in its one-page neighbour, and an unknown index rejects everywhere. Wide-arithmetic compare192: carried sockets compare two limbs and add/subtract three limbs; none orders three limbs, here signed and unsigned ordering and equality are fixed limb by limb from the high limb down. Three-gate dedup 2026-12-23: all three brick ids, socket records and signatures 0 hits in evidence index, bricks/manifest and all 222 PR titles/bodies incl. closed. Union disclosure: 75 carried definitions are original authors' work included so the cumulative package advances 48 -> 78; credit only the 3 new sockets plus union assembly/verification and the extended-const wast-oracle repairs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/WebAssembly/custom-page-sizes/blob/main/proposals/custom-page-sizes/Overview.md",
+      "relationship": "Memory types carry a page size of 1 or 65536; atomic access capacity is pages times that size with natural alignment."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/multi-memory/blob/main/proposals/multi-memory/Overview.md",
+      "relationship": "Several memories coexist and atomic accesses name one explicitly; bounds are against the selected memory alone."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/wide-arithmetic/blob/main/proposals/wide-arithmetic/Overview.md",
+      "relationship": "128-bit limb operations chain to wider integers; three-limb ordering formalized here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/205",
+      "relationship": "Credited 48-definition frontier carried, authors retained."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/222",
+      "relationship": "Open 75-definition union carried, authors retained; no custom-page or multi-memory atomic-bounds socket and no 192-bit comparison in it."
+    }
+  ],
+  "research_direction": "Exact Layer-1 contracts for atomic bounds under custom page sizes and multi-memory, and 192-bit comparison",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Scanned credited frontier 48 (PR205) and open definition PRs through #222 against the 7 enrolled W3C proposals. No socket bounds atomic accesses by pages*page_size or by the selected memory, and none orders three limbs. All three anchor to frozen VerifiedWasmSpec; the 75 existing definitions are unioned with authors retained.",
+    "sources": [
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Custom Page Sizes proposal overview",
+        "reference": "https://github.com/WebAssembly/custom-page-sizes/blob/main/proposals/custom-page-sizes/Overview.md",
+        "relationship": "Fixes the 1-or-65536 page size formalized here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      },
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Multi-Memory proposal overview",
+        "reference": "https://github.com/WebAssembly/multi-memory/blob/main/proposals/multi-memory/Overview.md",
+        "relationship": "Fixes explicit memory indices formalized here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      },
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Wide Arithmetic proposal overview",
+        "reference": "https://github.com/WebAssembly/wide-arithmetic/blob/main/proposals/wide-arithmetic/Overview.md",
+        "relationship": "Fixes limb arithmetic formalized here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-def-union-78.json",
+    "ratchet": "verified-wasm-def-extensions",
+    "reproduce": "pnp check research/submissions/wasm-def-union-78.json; hosted Open-Mathematics-Check preflight isolates each of the 78 proposals; locally each contract antt-checks exit0 in a DefProposalCheck pin with socket_witness (own three --no-cache)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-205-c82673c3910d-fe7086e45be6",
+      "use": "Carry the credited 48-definition union forward as the incumbent frontier.",
+      "importance": "Preserves every credited extension and attribution."
+    },
+    {
+      "id": "pr-192-63e0edad9858-56f83266cc31",
+      "use": "Retain the credited 30-definition union inside the package unchanged.",
+      "importance": "Keeps the credited frontier intact."
+    },
+    {
+      "id": "pr-185-0636ac25a9a7-093c67c3558b",
+      "use": "Retain the credited wide mul_wide and custom-page validation sockets unchanged.",
+      "importance": "Keeps credited extensions intact."
+    },
+    {
+      "id": "pr-32-b311c43e1a2b-c59a6b33750e",
+      "use": "Retain the credited tail-call dispatch specification unchanged.",
+      "importance": "Keeps the first credited extension intact."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1cCF32BeF7Dca3fA4446e51935f2070c478ffA8E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "rojinasharkar55-eng authored s2-ext-custom-page-sizes-atomic-bounds, s2-ext-multi-memory-atomic-bounds and s2-ext-wide-arithmetic-compare192 (contracts, witnesses, proofs, WAST oracles) in this submission; the other 75 definitions are carried under their original def.json authors with no discovery credit claimed, with the extended-const wast oracles repaired to constant-only expressions."
+  },
+  "limitations": "Layer-1 definitions only: runtime stubs stay, no implementation claimed. Atomic bounds state alignment and capacity judgments over decoded natural magnitudes; atomicity, memory ordering and wait/notify are not modeled. Carried open definitions are not yet credited and are included only so the cumulative package clears the frontier."
+}
