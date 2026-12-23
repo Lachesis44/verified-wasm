@@ -1,0 +1,129 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Define 256-bit add/sub chains, indirect tail-call chains and memory64 grow chains on complete 98-socket extension union (75 -> 98)",
+  "claim": "This package carries the complete public Layer-1 extension union forward with original authors retained (credited 75-socket union of PR #222, plus every distinct anchor-passing in-flight definition from PRs #213, #217, #218, #221, #224, #226, #227 and #230, credited versions winning conflicts; four carried contracts that fail the frozen-spec anchor (wide-shift, tail-call return-value, neg192, minmax192) are minimally repaired to anchored form, authors retained) and adds three new sockets by mimkhan154665-eng, advancing verified_def_sockets from the credited frontier 75 to 98. New s2-ext-wide-arithmetic-add256-chain chains i64.add128/sub128 carry and borrow through four limbs across the 128-bit seam, pinning exact_plus256/exact_minus256 to the sum/difference modulo 2^256 through frozen Result.ok, with commutativity, zero identity, self-subtraction, all-ones wrap and concrete seam carry/borrow theorems. New s2-ext-tail-call-indirect-chain iterates return_call_indirect: end depth is the start depth clamped to frozen MAX_CALL_DEPTH for any chain length, fuel drops by exactly one unit per dispatch through frozen apply_fuel/step_rem_fuel, dispatch is valid exactly for declared table slots through frozen limits_valid, contrasted with an ordinary indirect-call chain saturating at the cap, proved by induction on chain length. New s2-ext-memory64-grow-chain iterates one-page memory.grow steps: the chain ends at pages+n below the cap, saturates exactly at the declared maximum or 2^48-page bound through frozen limits_valid on the frozen MemType limits, and never moves under invalid limits or past the cap, proved by induction on steps. Each new socket has a constructive socket_witness admitted by antt (29, 25 and 14 declarations, 0 rejected), checked in both AnTT kernels with no axioms, anti-refl probe rejected, and a single-feature WAST oracle rejected by strict Core-2.0. No discovery credit is claimed for any carried socket; the contribution claimed is only the three new sockets.",
+  "novelty": "No credited or open definition socket covers four-limb 256-bit add/sub chaining across the 128-bit seam, iterated return_call_indirect chains, or iterated one-page memory64 growth: carried wide-arithmetic sockets cover add128/sub128, 192-bit chains, compare192, shift, mul-wide, validation, compare and lowering, none chains carry through four limbs to a 256-bit result; carried tail-call sockets cover dispatch, fuel, single indirect, step, validation, typing, loop, return-value and the direct return_call chain, none states the clamped-depth, exact-fuel and table-dispatch laws for an indirect chain of arbitrary length by induction; carried memory64 sockets cover single grow, grow zero-fill, size, load/store, bulk, atomic, data/elem-drop and validation, none states the saturation law for an iterated grow chain. Brick ids and surfaces (add256, indirect-chain, grow-chain) were deduped 2026-12-23 against the credited 75 union, bricks, and the artifact contents of open PRs #213/#217/#218/#221/#224/#226/#227/#230. These are three distinct composition/iteration families, each proved beyond its witness. The carried 95 are included unchanged only so the cumulative package clears the frontier and every in-flight metric; their merit belongs to their authors.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/WebAssembly/wide-arithmetic/blob/main/proposals/wide-arithmetic/Overview.md",
+      "relationship": "Defines i64.add128/sub128; we formalize four-limb 256-bit chaining of their carry/borrow."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/tail-call/blob/main/proposals/tail-call/Overview.md",
+      "relationship": "Defines return_call_indirect; we formalize iterated indirect-chain depth, fuel and dispatch laws."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/memory64/blob/main/proposals/memory64/Overview.md",
+      "relationship": "Defines memory64 memory.grow; we formalize iterated one-page growth saturation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/222",
+      "relationship": "Credited metric-75 union; its files preserved byte for byte."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/226",
+      "relationship": "Open metric-88 complete public union; its distinct definitions carried forward, authors retained, no discovery credit claimed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/227",
+      "relationship": "Open metric-78 union on the credited 75; checked for distinct definitions, its two extras fail the frozen-spec anchor and are excluded."
+    }
+  ],
+  "research_direction": "256-bit add/sub chains, indirect tail-call chains and memory64 grow chains completing a 98-socket extension frontier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/WebAssembly/wide-arithmetic/blob/main/proposals/wide-arithmetic/Overview.md",
+        "title": "Wide arithmetic proposal overview",
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "relationship": "Fixes add128/sub128 semantics chained here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      },
+      {
+        "reference": "https://github.com/WebAssembly/tail-call/blob/main/proposals/tail-call/Overview.md",
+        "title": "Tail call proposal overview",
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "relationship": "Fixes return_call_indirect semantics iterated here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/222",
+        "title": "192-bit add/sub chains, relaxed swizzle composition and tail-call chains, 75-socket union",
+        "authors": [
+          "mimkhan154665-eng"
+        ],
+        "relationship": "Carry credited metric-75 union forward unchanged.",
+        "priority_evidence": "Credited in pr-222-dd0a3d1ae89f-227d288abf91."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/226",
+        "title": "Atomic typing/bounds, wide-arithmetic chains, tail-call chain/loop and memory64 data/elem-drop, 88-socket union",
+        "authors": [
+          "lten033700473"
+        ],
+        "relationship": "Carry its distinct in-flight definitions forward with authors retained.",
+        "priority_evidence": "Open PR before this submission."
+      }
+    ],
+    "discovery_basis": "We scanned the credited def frontier (75 via #222) and every open definition PR (#213, #217, #218 metric80, #221, #224 metric86, #226 metric88, #227 metric78, #230 metric95), deduping brick ids against their artifact contents. Their distinct anchor-passing socket sets union to 95 with credited versions winning conflicts; none covers 256-bit chaining, indirect tail-call chains or memory64 grow chains. Adding the three locally dual-kernel-validated new sockets completes the 98-socket union."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-def-extensions",
+    "artifact_path": "research/artifacts/wasm-def-union-98-add256-indirectchain-growchain.json",
+    "reproduce": "Run pnp check research/submissions/wasm-def-union-98-add256-indirectchain-growchain.json, then hosted preflight. The verified-wasm-v1 checker isolates each of the 98 proposals. For new directories use python3 verifier/verify_submission.py --mode def --def-manifest proposals/<brick>/def.json."
+  },
+  "dependencies": [
+    {
+      "id": "pr-222-dd0a3d1ae89f-227d288abf91",
+      "use": "Carry credited metric-75 union forward byte for byte as incumbent frontier.",
+      "importance": "Preserves credited extensions and attribution."
+    },
+    {
+      "id": "pr-205-c82673c3910d-fe7086e45be6",
+      "use": "Retain credited metric-48 union inside the package unchanged.",
+      "importance": "Keeps credited extensions intact."
+    },
+    {
+      "id": "pr-201-cef133a4cf93-18bf227c8773",
+      "use": "Retain credited metric-45 union inside the package unchanged.",
+      "importance": "Keeps credited extensions intact."
+    },
+    {
+      "id": "pr-191-2b32424e245a-0c2d3d8a86bd",
+      "use": "Retain credited metric-27 union inside the package unchanged.",
+      "importance": "Keeps credited extensions intact."
+    },
+    {
+      "id": "pr-184-0441a2cc059c-f73299e44879",
+      "use": "Retain credited metric-12 union inside the package unchanged.",
+      "importance": "Keeps credited extensions intact."
+    },
+    {
+      "id": "pr-177-d6746eef749b-3a287a6aea9b",
+      "use": "Retain credited multi-memory validation inside union unchanged.",
+      "importance": "Keeps credited extension intact."
+    },
+    {
+      "id": "pr-161-5c7b7eb6fc5d-3c0834c15e10",
+      "use": "Retain credited relaxed laneselect unchanged.",
+      "importance": "Keeps credited extension intact."
+    }
+  ],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "mimkhan154665-eng and Muse authored s2-ext-wide-arithmetic-add256-chain, s2-ext-tail-call-indirect-chain and s2-ext-memory64-grow-chain, and earlier credited def sockets including s2-ext-wide-arithmetic-add192-chain, s2-ext-relaxed-swizzle-compose and s2-ext-tail-call-chain. All carried sockets remain unchanged with original authors retained in each def.json, for which no discovery credit is claimed.",
+    "agent": {
+      "harness": "Muse"
+    },
+    "wallet": "0x5865a35F12D555d6C9857d8dA097FECE2384bE6E"
+  },
+  "limitations": "Layer-1 definitions only; runtime stubs stay and no implementation is claimed. The 256-bit chain models limb arithmetic, not a native instruction. The indirect chain models depth/fuel/dispatch accounting, not full frame contents or callee type checking per step. The grow chain models page-count saturation for one-page steps, not byte contents. Carried sibling sockets are included for cumulative-metric completeness; their merit belongs to their authors. WAST oracles observe wasmtime on listed cases, not equivalence on all inputs."
+}
