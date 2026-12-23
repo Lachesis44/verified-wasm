@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Define tail-call and extended-const validation plus relaxed trunc on complete 14-definition union (4 -> 17)",
+  "claim": "verified-wasm-def-extensions 4 (credited) -> 17: complete public union of the 14 existing definitions in open PR #185 (credited tail-call dispatch, custom-page-sizes growth, relaxed laneselect, s1 multi-memory validation; open extended-const eval, s2 multi-memory, wide-arithmetic add/sub128 and mul-wide, s2 memory64, s1 memory64 validation, relaxed min/max, madd, swizzle, s1 custom-page-sizes validation; all carried byte for byte, original authors, NO discovery credit for those 14) + 3 NEW own sockets by zruv896566. NEW s1-ext-tail-call-validation Stage1TailCallValidationExtSocket{check_direct,check_indirect,exact_direct,exact_indirect}: direct resolves ctx.funcs[fidx], indirect requires a declared table, pops the i32 index and resolves ctx.types[tidx]; both require ctx.return_ty=some rtys, step_sig ft.params [] st succeeds, and finish_frame rtys (push_list ft.results empty_stack); extra caller stack is discarded. Proved matching/extra-stack/indirect accepted and result-mismatch, missing/wrong param, unknown func, no return type, no table, missing index rejected. NEW s1-ext-extended-const-validation Stage1ExtendedConstValidationExtSocket{validate,exact_validation}: validate ctx code ty iff frozen check_seq ctx code empty_stack finishes at [ty] AND const_whitelist_seq ctx.globals code, where only i32/i64 const, immutable i32/i64 global.get and i32/i64 add/sub/mul pass. Proved i32 add, i64 mul, immutable-global sub accepted; div_s, mutable/unknown global, local.get, empty, wrong-type and leftover-stack rejected. NEW s2-ext-relaxed-trunc Stage2RelaxedTruncExtSocket{trunc_s,trunc_u,exact_s,exact_u}: saturating deterministic i32x4.relaxed_trunc_f32x4_s/u lane semantics; magnitude decoded exactly from f32 exponent/fraction fields, NaN (frozen is_nan_f32) -> 0, overflow saturates to signed/unsigned endpoints, subnormal/below-one -> 0. Proved 1.5/-1.5, NaN, +/-inf, 2^31 signed-saturate vs unsigned-exact, subnormal, -0.5 and large exact faces. Own three contracts antt-check admitted (17+17+18 decl, 0 rejected/holes); WAST oracles probe only lanes/cases where the deterministic choice is the W3C result.",
+  "novelty": "New increment is only the 3 sockets above. Carried s2-ext-tail-call checks an already-resolved signature, not the Stage-1 context judgment resolving funcs/types/tables against ctx.return_ty. Carried s2-ext-extended-const evaluates expressions and its check admits arbitrary code; no socket states the extended-const whitelist (div/local/call rejection) as a validation judgment. No carried relaxed socket states truncation: laneselect/min-max/madd/swizzle leave relaxed_trunc undefined, here committed to the proposal-permitted saturating refinement with exact lane magnitude. Three-gate dedup 2026-12-23: brick ids, socket records and rattle signatures absent from credited frontier, bricks and open/merged PR titles through #185. Union disclosure: 14 carried definitions are original authors' work included unchanged so the cumulative package advances 4 -> 17; credit only the 3 new sockets plus union assembly/verification.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/WebAssembly/tail-call/blob/main/proposals/tail-call/Overview.md",
+      "relationship": "return_call/return_call_indirect validation: callee results must match caller results; formalized against frozen ValCtx/step_sig/finish_frame."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/extended-const/blob/main/proposals/extended-const/Overview.md",
+      "relationship": "Constant expressions extended with i32/i64 add/sub/mul and immutable global.get; formalized as whitelist plus frozen check_seq typing."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/relaxed-simd/blob/main/proposals/relaxed-simd/Overview.md",
+      "relationship": "relaxed_trunc permits saturating or indefinite out-of-range/NaN results; the saturating deterministic refinement is formalized lane-exactly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/185",
+      "relationship": "Open 14-definition complete union carried byte for byte, authors retained; none of its sockets states these three judgments."
+    }
+  ],
+  "research_direction": "Stage-1 tail-call and extended-const validation judgments and saturating relaxed truncation on the complete definition union",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Scanned credited frontier 4 and open definition PRs through #185 against the 7 W3C proposals. Tail-call had only resolved-signature dispatch, extended-const only evaluation with an unrestricted check, and relaxed-simd had laneselect/min-max/madd/swizzle but no truncation. All three new sockets anchor to frozen VerifiedWasmSpec; the 14 existing definitions are unioned unchanged.",
+    "sources": [
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Tail Call proposal overview",
+        "reference": "https://github.com/WebAssembly/tail-call/blob/main/proposals/tail-call/Overview.md",
+        "relationship": "Fixes return_call validation formalized here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      },
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Extended Constant Expressions proposal overview",
+        "reference": "https://github.com/WebAssembly/extended-const/blob/main/proposals/extended-const/Overview.md",
+        "relationship": "Fixes the constant-expression whitelist formalized here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      },
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Relaxed SIMD proposal overview",
+        "reference": "https://github.com/WebAssembly/relaxed-simd/blob/main/proposals/relaxed-simd/Overview.md",
+        "relationship": "Fixes relaxed_trunc nondeterminism refined saturatingly here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-def-union-17.json",
+    "ratchet": "verified-wasm-def-extensions",
+    "reproduce": "pnp check research/submissions/wasm-def-union-17.json; hosted Open-Mathematics-Check preflight isolates each of the 17 proposals; locally the three new contracts antt-check admitted in a DefProposalCheck pin package."
+  },
+  "dependencies": [
+    {
+      "id": "pr-177-d6746eef749b-3a287a6aea9b",
+      "importance": "Preserves the fourth credited extension and its attribution; the new socket is the ninth checked component of the cumulative package.",
+      "use": "Carry the credited multi-memory validation definition forward byte for byte as part of the incumbent metric-4 frontier."
+    },
+    {
+      "id": "pr-161-5c7b7eb6fc5d-3c0834c15e10",
+      "importance": "Keeps the third credited extension and its single-feature check intact.",
+      "use": "Carry the credited relaxed lane-selection definition forward byte for byte."
+    },
+    {
+      "id": "pr-82-7078db8b9ece-2def278a75c5",
+      "importance": "Keeps the second credited extension and its attribution intact.",
+      "use": "Retain the custom page-size definition, construction and oracle unchanged."
+    },
+    {
+      "id": "pr-32-b311c43e1a2b-c59a6b33750e",
+      "importance": "Keeps the first credited extension and its attribution intact.",
+      "use": "Retain the tail-call dispatch specification, constructive proof and oracle unchanged."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x7b46395482D22F5CDAF0E033D561BD9883F7eeef",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "zruv896566 authored s1-ext-tail-call-validation, s1-ext-extended-const-validation and s2-ext-relaxed-trunc (contracts, witnesses, proofs, WAST oracles) in this submission; the other 14 definitions are carried byte for byte under their original def.json authors with no discovery credit claimed."
+  },
+  "limitations": "Layer-1 definitions only: runtime stubs stay, no implementation claimed. Tail-call validation resolves signatures in ValCtx but does not model table element types beyond table presence, matching frozen call_indirect. Extended-const validation requires immutable i32/i64 globals and does not check import provenance beyond ctx.globals. Relaxed trunc is the f32x4 lane contract with saturating refinement; the WAST oracle probes in-range lanes where all permitted choices agree, and f64x2 relaxed trunc is not stated. Carried open definitions are not yet credited and are included unchanged only so the cumulative package clears the frontier."
+}
