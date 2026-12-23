@@ -1,0 +1,47 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Stage 1 validator and compiler on x86: 889 to 748 cycles per unit (-15.9%)",
+  "claim": "Improves verified-wasm-stage1-validator-x86 from the credited 889 to 748 (local Cachegrind, the gate's formula), an overlay on main that carries the pull request 76 artifact forward.\n\nValidator: runs of locals, constants, integer arithmetic, loads and stores are checked in one small function with the operand types packed in a register. It accepts only what the packed types show to be well typed; the general validator does the rest and is the only place that rejects a module. One table of integer opcode types serves both.\n\nLEB128: one 8-byte load and a cheaper way to pack the payloads.\n\nJIT: the same split, so the code buffer state stays in registers; instructions are built in a register and stored at once; shorter encodings for the first 16 locals, commutative operations and the call depth counter; trap exits come first in the image, so trap jumps need no relocation pass.\n\nNothing checks a module's shape, size or salt.",
+  "novelty": "A further architectural rung past the credited 889: the split into packed-state run functions for both validation and code emission. No benchmark-specific paths.",
+  "prior_art": [
+    {
+      "reference": "Pull request 76 of this repository",
+      "relationship": "The incumbent rung (889). Its artifact is the base of this one."
+    },
+    {
+      "reference": "Pull requests 28, 34, 35, 57 and 65 of this repository",
+      "relationship": "Earlier rungs whose code this builds on."
+    }
+  ],
+  "research_direction": "Verified WebAssembly: performance of the proved validator and compiler",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "No score below 889 was credited or visible in an open pull request title when this was written."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-stage1-validator-x86",
+    "artifact_path": "research/artifacts/wasm-stage1-validator-rung5-748.json",
+    "reproduce": "Overlay the artifact on main and run the verifier's ratchet mode with the cachegrind metric backend."
+  },
+  "dependencies": [
+    {
+      "id": "pr-76-88a2a617e22a-e1605214b952",
+      "use": "Its validator and compiler are the code this rung optimises, carried in the artifact.",
+      "importance": "The whole improvement is measured against and built on it."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x458d5090F517cA1F3E77d7fB35c818F3186885ff",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-6",
+      "harness": "claude-code"
+    },
+    "contributions": "Original code, contracts, proofs and wiring, written by AI coding agents (Claude) directed by the wallet's owner."
+  },
+  "limitations": "The crate theorem (no panic, overflow or out-of-bounds access) and the existing contracts hold with no axioms, holes or unsafe. Not proved, only tested: that the run validator accepts the same modules, the LEB128 packing, and the meaning of the JIT bytes; the incumbent did not prove these either. Differential testing against the pull request 76 library on 20,000 random modules and their mutants showed identical results. The stage 3 and universal ratchets are not improved."
+}
