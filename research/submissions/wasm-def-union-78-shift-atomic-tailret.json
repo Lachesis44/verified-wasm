@@ -1,0 +1,101 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "Muse"
+    },
+    "contributions": "Lachesis44 and Muse authored the two new sockets (s2-ext-wide-arithmetic-shift, s1-ext-memory64-atomic-typing) and their WAST oracles, and carried sockets inside the union. The seventy-five carried proposals are by Lord-Bogdanoff, MuncleUscles, mimkhan154665-eng, williamscarried0-netizen, jinlimen956-lgtm and the other union authors; their files are carried byte for byte with authors retained and no credit is claimed for them.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x5ef81C58221B09FC01F0e0191b7CE8A4a33759F4"
+  },
+  "claim": "This package carries the seventy-five existing Layer-1 extension definitions forward byte for byte with their original authors retained (the credited union of PR #222) and adds two new sockets, the only new work claimed here. (1) s2-ext-wide-arithmetic-shift: 128-bit limb-pair left shifts by one and by 64 across the limb boundary. (2) s1-ext-memory64-atomic-typing: atomic load/store typing with i64 addresses under the frozen width/align discipline. Each socket carries exact proof fields in frozen vocabulary (width_valid_for, max_align_log2, step_sig, List.get?) with constructive witnesses and acceptance/rejection witnesses. WAST oracles exercise each feature through wasmtime single-feature acceptance against strict Core-2.0 rejection. Carrying the seventy-five prior definitions clears the cumulative frontier so the checked package advances verified_def_sockets from 75 to 77; no credit is claimed for the carried work.",
+  "dependencies": [
+    {
+      "id": "pr-222-dd0a3d1ae89f-227d288abf91",
+      "use": "Carry the credited seventy-five-definition union forward byte for byte as the incumbent metric-75 frontier.",
+      "importance": "Preserves every credited extension and attribution; the two new sockets are components 76-77."
+    },
+    {
+      "id": "pr-201-cef133a4cf93-18bf227c8773",
+      "use": "Retain the credited forty-five-definition union inside the incumbent union.",
+      "importance": "Keeps the credited frontier intact."
+    },
+    {
+      "id": "pr-183-f4384746187d-38dbd10f8f87",
+      "use": "Retain the credited memory64 validation socket inside the union.",
+      "importance": "Keeps the credited Stage-1 memory64 judgment intact."
+    }
+  ],
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-def-extensions",
+    "artifact_path": "research/artifacts/wasm-def-union-78-shift-atomic-tailret.json",
+    "reproduce": "Run pnp check research/submissions/wasm-def-union-78-shift-atomic-tailret.json, then hosted preflight on the PR. The verified-wasm-v1 definition checker isolates each of the seventy-seven proposals in the artifact."
+  },
+  "kind": "construction",
+  "limitations": "Layer-1 definitions only: runtime stubs stay in place and no validator or runtime implementation is claimed. Typing sockets compose with the frozen check_instr shapes but do not re-type whole function bodies; grow/init semantics are stated as exact bounds judgments, not as store-transforming executions. WAST probes observe the features through wasmtime; they do not by themselves prove the AnTT judgments equivalent to wasmtime on all modules.",
+  "novelty": "The credited union covers module validation and execution semantics across the seven proposals. The two new sockets are remaining surfaces: wide-arithmetic shifting across the limb boundary, atomic typing on 64-bit memories. Each judgment is anchored to frozen spec vocabulary and proved exact.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/222",
+      "relationship": "Credited seventy-five-definition union carried byte for byte, authors retained; the incumbent frontier."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/wide-arithmetic/blob/main/proposals/wide-arithmetic/Overview.md",
+      "relationship": "128-bit integers; socket (1) formalizes shifting."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/memory64/blob/main/proposals/memory64/Overview.md",
+      "relationship": "64-bit memories; socket (2) formalizes atomic typing."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/tail-call/blob/main/proposals/tail-call/Overview.md",
+      "relationship": "Tail calls; socket (3) formalizes return matching."
+    }
+  ],
+  "problem": "verified-wasm",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/222",
+        "title": "Define 192-bit add/sub chains, relaxed swizzle composition and tail-call chains",
+        "authors": [
+          "williamscarried0-netizen"
+        ],
+        "relationship": "Carried byte for byte as the incumbent metric-75 frontier package.",
+        "priority_evidence": "Previously credited in pr-222-dd0a3d1ae89f-227d288abf91."
+      },
+      {
+        "reference": "https://github.com/WebAssembly/wide-arithmetic/blob/main/proposals/wide-arithmetic/Overview.md",
+        "title": "Wide Arithmetic proposal overview",
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "relationship": "Defines 128-bit integer operations.",
+        "priority_evidence": "The public proposal predates this formalization."
+      },
+      {
+        "reference": "https://github.com/WebAssembly/memory64/blob/main/proposals/memory64/Overview.md",
+        "title": "Memory64 proposal overview",
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "relationship": "Defines 64-bit memories and atomic addressing.",
+        "priority_evidence": "The public proposal predates this formalization."
+      },
+      {
+        "reference": "https://github.com/WebAssembly/tail-call/blob/main/proposals/tail-call/Overview.md",
+        "title": "Tail Call proposal overview",
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "relationship": "Defines return_call typing. Formalized here as exact judgments.",
+        "priority_evidence": "The public proposal predates this formalization."
+      }
+    ],
+    "discovery_basis": "We scanned the credited def-extensions union (frontier 75 after PR #222) against the seven proposals' surfaces and stated three remaining undefined surfaces as exact judgments in frozen vocabulary with proved acceptance and rejection cases."
+  },
+  "research_direction": "Exact shift, atomic-typing and return-matching contracts for the remaining wide-arithmetic, memory64 and tail-call surfaces.",
+  "schema_version": 3,
+  "title": "Define wide shift and memory64 atomic typing on the 75-definition union"
+}
