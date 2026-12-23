@@ -1,0 +1,124 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Define multi-memory fill, indexed load/store and custom-page memory.size on complete 45-socket extension union",
+  "claim": "This package carries forty-two existing Layer-1 extension definitions forward byte for byte with original authors retained (credited 27-socket union of PR #191 plus every distinct anchor-passing in-flight definition from PRs #189, #190, #192, #193, #195, #197 and #199 (including #195's s1-ext-multi-memory-init-fill-typing and s2-ext-custom-page-sizes-load-store), credited versions winning conflicts; s2-ext-extended-const-eval and s2-ext-relaxed-dot-i8x16 excluded because their contracts fail the frozen-spec anchor gate) and adds three new sockets by mimkhan154665-eng, advancing verified_def_sockets from the credited frontier 30 to 45. New s2-ext-multi-memory-fill defines memory.fill on an explicitly indexed memory as all-or-nothing: Ok with the target replaced by write_bytes_at target off (fill_bytes n val) and the other memory unchanged exactly when the range is in bounds, Trap.OutOfBoundsMemory and no change otherwise, with zero-length fill at the end, target-length preservation and a concrete fill; witness routes through frozen mem_store_bytes. (The same brick_id in #199 states only a per-slot range judgment whose contract fails the anchor gate; this is a distinct byte-content contract.) New s2-ext-multi-memory-load-store defines indexed load/store over the module's list of memories: the indexed memory is read (List.take width (List.drop addr mem)) or replaced by write_bytes_at exactly when addr+width resp. addr+length payload is within that memory, Trap.OutOfBoundsMemory on overflow, Trap.InvalidModule on an unknown memory index, with the compositional frame law read_other (updating one index never changes another index's read, no validity assumption), readback read_same, unknown-index and overflow traps for both operations, and a concrete two-memory store/load round trip; witness routes through frozen mem_load_bytes/mem_store_bytes. New s2-ext-custom-page-sizes-size defines memory.size in declared page units: exact byte length for one-byte pages, exact page count with size*65536 <= length < (size+1)*65536 for Core pages, agreement of the two readings on page-aligned lengths, and growth monotonicity in either unit. Each new socket has a constructive socket_witness admitted by antt (14, 17 and 13 declarations, 0 rejected), checked in both AnTT kernels with no axioms, anti-refl probe rejected, and a single-feature WAST oracle rejected by strict Core-2.0 (14, 13 and 12 assertions passed, 0 mismatches). No discovery credit is claimed for any carried socket; the contribution claimed is only the three new sockets.",
+  "novelty": "No credited or anchor-passing open definition socket covers byte-content multi-memory fill, indexed multi-memory load/store, or custom-page memory.size in declared units: carried multi-memory sockets cover validation, typing, isolation, grow, copy and init/fill selection, none states the indexed fill byte-content judgment or the indexed load/store judgment with its frame law over the memory list (the #199 fill contract under the same brick_id is a range-only judgment that fails the frozen-spec anchor gate in preflight, so it cannot credit as-is); carried custom-page sockets cover validation, typing, grow, init and copy/fill, none states the memory.size result in declared page units with tight bounds and monotonicity (the carried memory64-size socket is the distinct i64 page-count judgment). Brick ids and function surfaces (eval_multi_memory_fill, eval_multi_memory_store, eval_memory_size) were deduped 2026-12-23 against the credited frontier, bricks, and the artifact contents of open PRs #189/#190/#192/#193/#195/#197/#199. These are three distinct operation families, each proved beyond its witness. The carried 42 are included unchanged only so the cumulative package clears the frontier and in-flight claims; their merit belongs to their authors.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/WebAssembly/multi-memory/blob/main/proposals/multi-memory/Overview.md",
+      "relationship": "Defines load/store with an explicit memory index; we formalize the indexed judgment and frame law."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/custom-page-sizes/blob/main/proposals/custom-page-sizes/Overview.md",
+      "relationship": "Defines memory.size in declared page units; we formalize exact bounds and monotonicity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/191",
+      "relationship": "Credited metric-27 union (our dot/copy/const-global sockets); its 81 files preserved byte for byte."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/199",
+      "relationship": "Open metric-43 complete public union; its anchor-passing files preserved byte for byte, authors retained, no discovery credit claimed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/195",
+      "relationship": "Open metric-35 union whose distinct sockets are inside the carried 43 unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/197",
+      "relationship": "Open typing/grow/init union whose distinct sockets are inside the carried 43 unchanged."
+    }
+  ],
+  "research_direction": "Multi-memory fill and indexed load/store plus custom-page memory.size on a 45-socket extension frontier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/WebAssembly/multi-memory/blob/main/proposals/multi-memory/Overview.md",
+        "title": "Multi-memory proposal overview",
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "relationship": "Fixes indexed load/store semantics formalized here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      },
+      {
+        "reference": "https://github.com/WebAssembly/custom-page-sizes/blob/main/proposals/custom-page-sizes/Overview.md",
+        "title": "Custom page sizes proposal overview",
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "relationship": "Fixes memory.size page-unit semantics formalized here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/191",
+        "title": "Relaxed dot, cross-memory copy and extended-const globals, 27-socket union",
+        "authors": [
+          "mimkhan154665-eng"
+        ],
+        "relationship": "Carry credited metric-27 union forward unchanged.",
+        "priority_evidence": "Credited in pr-191-2b32424e245a-0c2d3d8a86bd."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/199",
+        "title": "Memory64 size, multi-memory fill and extended-const eval, 45-socket union",
+        "authors": [
+          "zruv896566"
+        ],
+        "relationship": "Carry its anchor-passing definitions forward unchanged with authors retained.",
+        "priority_evidence": "Open PR with hosted preflight running before this submission."
+      }
+    ],
+    "discovery_basis": "We scanned the credited def frontier (27 via #191) and every open definition PR (#189, #190, #192 metric30, #193 metric27, #195 metric35, #197, #199 metric43), deduping brick ids and function surfaces against their artifact contents. Their distinct socket sets union to 43, of which the anchor-passing subset is carried (extended-const-eval and relaxed-dot-i8x16 excluded, multi-memory-fill replaced by our anchored byte-content contract), with the credited versions winning the tail-call-validation and relaxed-dot conflicts; none anchor-passing covers byte-content fill, indexed load/store or custom-page memory.size. Adding the three locally dual-kernel-validated sockets completes the 45-socket union."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-def-extensions",
+    "artifact_path": "research/artifacts/wasm-def-union-45-fill-loadstore-cpsize.json",
+    "reproduce": "Run pnp check research/submissions/wasm-def-union-45-fill-loadstore-cpsize.json, then hosted preflight. The verified-wasm-v1 checker isolates each of the 45 proposals. For new directories use python3 verifier/verify_submission.py --mode def --def-manifest proposals/<brick>/def.json."
+  },
+  "dependencies": [
+    {
+      "id": "pr-191-2b32424e245a-0c2d3d8a86bd",
+      "use": "Carry credited metric-27 union forward byte for byte as incumbent frontier.",
+      "importance": "Preserves credited extensions and attribution."
+    },
+    {
+      "id": "pr-184-0441a2cc059c-f73299e44879",
+      "use": "Retain credited metric-12 union inside the package unchanged.",
+      "importance": "Keeps credited extensions intact."
+    },
+    {
+      "id": "pr-177-d6746eef749b-3a287a6aea9b",
+      "use": "Retain credited multi-memory validation inside union unchanged.",
+      "importance": "Keeps credited extension intact."
+    },
+    {
+      "id": "pr-161-5c7b7eb6fc5d-3c0834c15e10",
+      "use": "Retain credited relaxed laneselect unchanged.",
+      "importance": "Keeps credited extension intact."
+    },
+    {
+      "id": "pr-82-7078db8b9ece-2def278a75c5",
+      "use": "Retain credited custom page sizes unchanged.",
+      "importance": "Keeps credited extension intact."
+    },
+    {
+      "id": "pr-32-b311c43e1a2b-c59a6b33750e",
+      "use": "Retain credited tail-call unchanged.",
+      "importance": "Keeps credited extension intact."
+    }
+  ],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "mimkhan154665-eng and Muse authored s2-ext-multi-memory-fill, s2-ext-multi-memory-load-store and s2-ext-custom-page-sizes-size, and earlier s1-ext-multi-memory-validation, s2-ext-relaxed-swizzle, s2-ext-relaxed-dot, s2-ext-multi-memory-copy and s2-ext-extended-const-global. All carried sockets remain unchanged with original authors retained in each def.json, for which no discovery credit is claimed.",
+    "agent": {
+      "harness": "Muse"
+    },
+    "wallet": "0x5865a35F12D555d6C9857d8dA097FECE2384bE6E"
+  },
+  "limitations": "Layer-1 definitions only; runtime stubs stay and no implementation is claimed. Indexed load/store models byte ranges over the memory list, not typed value codecs or alignment. Custom-page size models the reported size in declared units, not allocation. Carried sibling sockets are included for cumulative-metric completeness; their merit belongs to their authors. WAST oracles observe wasmtime on listed cases, not equivalence on all inputs."
+}
