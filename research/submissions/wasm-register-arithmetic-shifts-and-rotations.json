@@ -1,0 +1,143 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Verify x86 register arithmetic, shifts, rotations and i64 logic",
+  "claim": "Four lowering contracts cover 19 WebAssembly operations. Both widths have add, subtract, multiply, left shift, both right shifts and both rotations. The i64 path also has AND, OR and XOR. The frozen Wasm step acts on the top two operands and preserves the remaining stack. In the corresponding x86 image, RAX receives the result and all other general registers and memory keep their values. An i32 operation accepts arbitrary upper halves and clears the high result bits. The emitter appends the specified instructions, preserves relocations and reduces its register operand count from two to one in each live call.",
+  "novelty": "A single register rule now handles binary operations whose status flags have several permitted outcomes. The signed multiply proof transports equality of the low product bits to a statement about the whole register table. The count proofs identify the low five or six bits of CL with the Wasm count modulo the width. The i32 signed shift fetches SAR and MOV in sequence from the same image and proves that the repeated register update leaves the required table. The new lowering paths use this rule in the actual integer dispatch. The earlier i32 logical proof also uses the shared rule and keeps its contract.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/15",
+      "relationship": "Our earlier source contribution introduced the LogicalOps register invariant and flag case analysis. We use both in a stronger frame proof. It had no research credit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/17",
+      "relationship": "Our source work on Multiply, CountCL and SignedShift32 established the isolated arithmetic and count calculations. Here the instructions run at their emitted positions, with arbitrary surrounding bytes. The earlier main-branch work had no research credit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/45",
+      "relationship": "cruzlxyz proved i32 add, subtract and multiply in the interpreter. We retain those proofs and author entries and prove the register instructions used by the JIT. Credited as pr-45-5fb3197c52b6-319ddfd623f7."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/178",
+      "relationship": "The metered constant code and its loaded register state remain in the artifact. These binary contracts instead start after both input slots have been popped."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/187",
+      "relationship": "Extend the bitwise register proof and use its calling convention in all four new lowering paths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/80",
+      "relationship": "Use DivRemSteps.step and DivRemArrive.still_user to execute an instruction at a position inside a larger image."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/103",
+      "relationship": "Use the checked ADD, SUB and logical register encoders in both widths where applicable."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/166",
+      "relationship": "Use the CL emitter and X86ShiftDecode rotation facts in the live shift and rotate arms."
+    }
+  ],
+  "research_direction": "Connect each typed integer operation to the exact instructions fetched from the emitted buffer, including the surrounding code and all allowed model choices.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/187",
+        "title": "Register logic and conversion steps",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Extend the bitwise register proof and use its calling convention in all four new lowering paths.",
+        "priority_evidence": "Credited as pr-187-0d6ab994459a-2bf70b3cf2b8 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/80",
+        "title": "Machine steps at a nonzero offset",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Use DivRemSteps.step and DivRemArrive.still_user to execute an instruction at a position inside a larger image.",
+        "priority_evidence": "Credited as pr-80-7868b125a147-d320158a9ac2 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/103",
+        "title": "x86-64 arithmetic and logical encoders",
+        "authors": [
+          "disturbing"
+        ],
+        "relationship": "Use the checked ADD, SUB and logical register encoders in both widths where applicable.",
+        "priority_evidence": "Credited as pr-103-6b5a80a777c2-7ae504224ea6 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/166",
+        "title": "Variable-count shift encoders",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Use the CL emitter and X86ShiftDecode rotation facts in the live shift and rotate arms.",
+        "priority_evidence": "Credited as pr-166-8b551ba54ce9-27cbb75ca8b8 before this submission."
+      }
+    ],
+    "discovery_basis": "We examined the existing bitwise simulation, the division offset step and the checked x86 encoders. The existing Multiply, CountCL, SignedShift32, Arith64Window and LogicalOps calculations provide the arithmetic and flag reasoning. We adapted these to track the complete register table and used the emitted byte sequences in differential tests. Earlier interpreter contracts supply comparisons and retain their implementation authors and royalty chains."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-bricks-180",
+    "artifact_path": "research/artifacts/wasm-register-arithmetic-shifts-and-rotations.json",
+    "reproduce": "Run pnp check research/submissions/wasm-register-arithmetic-shifts-and-rotations.json and pnp preflight PR_NUMBER --wait. In the extracted tree run python3 verifier/verify_submission.py --mode auto --cumulative-ratchet --metric-backend cachegrind --fuzz-count 10000. Inspect RegBinary, LowerArith32, LowerArith64, ShiftRun32, LowerShift32 and LowerBit64 and the I32Bin and I64Bin dispatch in jit.rt."
+  },
+  "dependencies": [
+    {
+      "id": "pr-187-0d6ab994459a-2bf70b3cf2b8",
+      "use": "Extend the bitwise register proof and use its calling convention in all four new lowering paths.",
+      "importance": "The shared register rule replaces a repeated i32 proof while keeping its contract. The two widths and all 19 operations use the same whole-register frame."
+    },
+    {
+      "id": "pr-80-7868b125a147-d320158a9ac2",
+      "use": "Use DivRemSteps.step and DivRemArrive.still_user to execute an instruction at a position inside a larger image.",
+      "importance": "The signed right shift also uses DivRemMachine.move to follow SAR with an EAX write in that same image."
+    },
+    {
+      "id": "pr-103-6b5a80a777c2-7ae504224ea6",
+      "use": "Use the checked ADD, SUB and logical register encoders in both widths where applicable.",
+      "importance": "The exact suffix is needed to show that the machine decodes the operation selected by the live compiler. IMUL has a separate fixed encoding."
+    },
+    {
+      "id": "pr-42-2d69fd4a395a-8b3e9156e6a0",
+      "use": "Apply LeImmProofs.drop_prefix to recover the new code after the previous bytes in the buffer.",
+      "importance": "The same observation works for both a single instruction and the longer signed shift sequence."
+    },
+    {
+      "id": "pr-166-8b551ba54ce9-27cbb75ca8b8",
+      "use": "Use the CL emitter and X86ShiftDecode rotation facts in the live shift and rotate arms.",
+      "importance": "The count and register calculation applies to the actual emitted instruction, including the distinction between 32-bit and 64-bit counts."
+    },
+    {
+      "id": "pr-51-d1d0422da7b7-c8b36ea8f5a0",
+      "use": "Retain the interpreter semantics of the five i32 shifts and rotations as the execution counterpart for the lowering.",
+      "importance": "The machine must mask the shift count and agree with the same wrapping Wasm operations on the low word."
+    },
+    {
+      "id": "pr-21-39142d65476e-de64eea3deb9",
+      "use": "Retain the interpreter's eight logical and count operations and check execution on the same inputs as the JIT.",
+      "importance": "These operations use all 64 input bits. Counts agree modulo 64 even when high bits of the count register are set."
+    },
+    {
+      "id": "pr-110-8d93f0576b7b-f1609333d2af",
+      "use": "Use Arith64Window for the arithmetic byte sequences and keep the i64 arithmetic interpreter operations in the cumulative result.",
+      "importance": "The exact instructions have to decode inside a larger buffer. The multiplication proof also accounts for the complete low word of a signed product."
+    }
+  ],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars directed the work. Codex and subagents developed the register simulation, arithmetic and shift proofs, connected them to both live opcode dispatches and designed independent word, fuel and memory checks. Earlier proofs retain their recorded authors and royalty chains.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Parallel Rattle and AnTT proofs, independent models and native replay"
+    },
+    "wallet": "0x9749f3ae9865a4723105D4c518696aF6397A6067"
+  },
+  "limitations": "Each proof starts after fuel charging and the two operand loads, with a valid sandbox, matching instruction pointer, available code space and the operand registers set. Status flags may change. The proofs stop at the result register. Surrounding stack transfers, function prologues, full compiler correctness and validation are outside this result. The float-memory restrictions in the earlier artifact still apply. The test corpus samples the full execution path and cannot establish general performance."
+}
