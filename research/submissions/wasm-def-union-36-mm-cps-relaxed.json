@@ -1,0 +1,114 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "Muse"
+    },
+    "contributions": "Lachesis44 and Muse authored the six new sockets (s1-ext-multi-memory-typing, s2-ext-custom-page-sizes-grow, s1-ext-custom-page-sizes-typing, s2-ext-multi-memory-init, s2-ext-custom-page-sizes-init, s1-ext-relaxed-simd-typing) and their WAST oracles, and the carried s1-ext-memory64-validation socket. The thirty carried proposals are by Lord-Bogdanoff, MuncleUscles, mimkhan154665-eng, williamscarried0-netizen, jinlimen956-lgtm and the other union authors; their files are carried byte for byte with authors retained and no credit is claimed for them.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x5ef81C58221B09FC01F0e0191b7CE8A4a33759F4"
+  },
+  "claim": "This package carries the thirty existing Layer-1 extension definitions forward byte for byte with their original authors retained (the credited union of PR #192) and adds six new sockets, the only new work claimed here. (1) s1-ext-multi-memory-typing: load/store/size/grow with explicit memory index resolved in ctx.mems. (2) s2-ext-custom-page-sizes-grow: memory.grow at the page-size-scaled limits bound. (3) s1-ext-custom-page-sizes-typing: load/store/size/grow typing on 1-byte and 64KiB page memories. (4) s2-ext-multi-memory-init: memory.init bounds against the indexed memory's own capacity. (5) s2-ext-custom-page-sizes-init: memory.init bounds at pages times page size. (6) s1-ext-relaxed-simd-typing: relaxed ternary/binary/unary lane operations and load-lane as v128 stack steps. Each socket carries exact proof fields in frozen vocabulary (List.get?, step_sig, width_valid_for, max_align_log2, limits_valid, mem_byte_width) with constructive witnesses and acceptance/rejection witnesses. WAST oracles exercise each feature through wasmtime single-feature acceptance against strict Core-2.0 rejection. Carrying the thirty prior definitions clears the cumulative frontier so the checked package advances verified_def_sockets from 30 to 36; no credit is claimed for the carried work.",
+  "dependencies": [
+    {
+      "id": "pr-192-63e0edad9858-56f83266cc31",
+      "use": "Carry the credited thirty-definition union forward byte for byte as the incumbent metric-30 frontier.",
+      "importance": "Preserves every credited extension and attribution; the six new sockets are components 31-36."
+    },
+    {
+      "id": "pr-188-b31123dcd751-a4f2eb7fc92f",
+      "use": "Retain the credited twenty-three-definition union inside the incumbent union.",
+      "importance": "Keeps the credited frontier intact."
+    },
+    {
+      "id": "pr-183-f4384746187d-38dbd10f8f87",
+      "use": "Retain the credited memory64 validation socket inside the union.",
+      "importance": "Keeps the credited Stage-1 memory64 judgment intact."
+    },
+    {
+      "id": "pr-191-2b32424e245a-0c2d3d8a86bd",
+      "use": "Retain the credited relaxed dot, cross-memory copy and extended-const global definitions inside the union.",
+      "importance": "Keeps the credited definitions and attribution intact."
+    }
+  ],
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-def-extensions",
+    "artifact_path": "research/artifacts/wasm-def-union-36-mm-cps-relaxed.json",
+    "reproduce": "Run pnp check research/submissions/wasm-def-union-36-mm-cps-relaxed.json, then hosted preflight on the PR. The verified-wasm-v1 definition checker isolates each of the thirty-six proposals in the artifact."
+  },
+  "kind": "construction",
+  "limitations": "Layer-1 definitions only: runtime stubs stay in place and no validator or runtime implementation is claimed. Typing sockets compose with the frozen check_instr shapes but do not re-type whole function bodies; grow/init semantics are stated as exact bounds judgments, not as store-transforming executions. WAST probes observe the features through wasmtime; they do not by themselves prove the AnTT judgments equivalent to wasmtime on all modules.",
+  "novelty": "The credited union covers module validation for all seven proposals and execution semantics for dispatch, bounds, copy/fill, grow, init and relaxed lane operations. The six new sockets are the remaining instruction surfaces: explicit-index memory typing under the multi-memory module judgment; custom-page grow at the scaled bound, its instruction typing, and its init bounds; multi-memory init against the indexed memory rather than a single memory; and relaxed lane instruction typing as stack steps rather than lane semantics. Each judgment is anchored to frozen spec vocabulary and proved exact, with rejection witnesses for unknown indices, bad page sizes, over-maximum growth and past-end ranges.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/192",
+      "relationship": "Credited thirty-definition union carried byte for byte, authors retained; the incumbent frontier."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/multi-memory/blob/main/proposals/multi-memory/Overview.md",
+      "relationship": "Explicit memory indices; sockets (1) and (4) formalize typing and init bounds."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/custom-page-sizes/blob/main/proposals/custom-page-sizes/Overview.md",
+      "relationship": "1-byte pages; sockets (2), (3) and (5) formalize grow, typing and init."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/relaxed-simd/blob/main/proposals/relaxed-simd/Overview.md",
+      "relationship": "Relaxed lane instructions; socket (6) formalizes their typing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/188",
+      "relationship": "Credited twenty-three-definition union carried inside the incumbent union."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/183",
+      "relationship": "Credited memory64 validation socket carried inside the union."
+    }
+  ],
+  "problem": "verified-wasm",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/192",
+        "title": "Define relaxed dot-add accumulate, memory64 memory.init bounds on the complete union",
+        "authors": [
+          "jinlimen956-lgtm"
+        ],
+        "relationship": "Carried byte for byte as the incumbent metric-30 frontier.",
+        "priority_evidence": "Previously credited in pr-192-63e0edad9858-56f83266cc31."
+      },
+      {
+        "reference": "https://github.com/WebAssembly/multi-memory/blob/main/proposals/multi-memory/Overview.md",
+        "title": "Multi-Memory proposal overview",
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "relationship": "Defines explicit memory indices.",
+        "priority_evidence": "The public proposal predates this formalization."
+      },
+      {
+        "reference": "https://github.com/WebAssembly/custom-page-sizes/blob/main/proposals/custom-page-sizes/Overview.md",
+        "title": "Custom Page Sizes proposal overview",
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "relationship": "Defines 1-byte pages. This socket formalizes the corresponding typing and bounds judgments.",
+        "priority_evidence": "The public proposal predates this formalization."
+      },
+      {
+        "reference": "https://github.com/WebAssembly/relaxed-simd/blob/main/proposals/relaxed-simd/Overview.md",
+        "title": "Relaxed SIMD proposal overview",
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "relationship": "Defines relaxed lane instructions.",
+        "priority_evidence": "The public proposal predates this formalization."
+      }
+    ],
+    "discovery_basis": "We scanned the credited def-extensions union (frontier 30 after PR #192) against the seven proposals' instruction surfaces and stated the six remaining undefined surfaces as exact judgments in frozen vocabulary with proved acceptance and rejection cases."
+  },
+  "research_direction": "Exact typing and bounds contracts for the remaining multi-memory, custom-page-sizes and relaxed-SIMD instruction surfaces.",
+  "schema_version": 3,
+  "title": "Define multi-memory/custom-page typing, grow and init plus relaxed typing on the 30-definition union"
+}
