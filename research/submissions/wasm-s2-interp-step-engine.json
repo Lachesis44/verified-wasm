@@ -1,0 +1,144 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Prove that a run of the live interpreter is the frozen run_metered, for validated scalar modules in flat form (1 new socket; 133 -> 138, 4 carried)",
+  "claim": "Closes the gap from single steps to whole runs: a call of the live interpreter gives what the frozen `run_metered` gives, for every amount of fuel. This is the open socket `s2-interp-step-engine` and the only new claim. `proved_sockets` goes from 133 to 138. The other four are credited already and only missing in the tree of #229: the three memory lowerings of #233 and `s3-sfi-4gib-guard-lowering` of #131. The artifact joins these trees, so later entries can build on all of them.\n\nThe result is the contract `MatchesSpecRunMetered` of `interpret_exported`, which runs a function of an instance. Take a module without imports that the frozen `validate_module` accepts, whose code the instance holds in the interpreter's flat form (`LowersModule`). For each function without v128 parameters, one argument per parameter, every amount of fuel, and a store with globals of the declared types, the interpreter returns what the frozen `run_metered` gives:\n- If the frozen run ends with one value, the receipt has a value with the same bits and type. If it ends with none, the receipt has none.\n- If the frozen run traps, the receipt has the same trap. Neither side ends with `InvalidModule`.\n- The fuel left is the same, and the memory and globals afterwards are those of the frozen store.\n\nThe parts:\n- `SimulatesControl`: a step for `block`, `loop`, `if`, `br`, `br_if`, `return`, `call` or the end of a block or function is one step of the frozen `step`, for all open blocks and all active calls at once. `HoldsRun` relates the program counters, labels, operands and locals of all calls to the frozen code, `Frame` and `Store`.\n- `EntersBlock`, `EntersLoop`, `UnwindsBranch`: further clauses on the label functions of #229, which keep that relation. `MatchesSpecUnwindReturn` is the same for `return`.\n- `SimulatesPlain`: each of the 113 instructions that leave the control flow alone and that both sides have (constants, integer arithmetic and comparisons, conversions, float `add` to `copysign`, loads, stores, locals, globals, memory size and growth, `drop`, `select`, `nop`, `unreachable`) is one step of the frozen `exec_instr`, with the same trap if there is one.\n- `StateTyped`: in the middle of a run, the code left in each open block and each active call passes the frozen `check_seq` on operands of the right types. Each step keeps it.\n- `RunsOut`: the loop from any such state, by induction over its operations and the fuel.\n\nTwo facts about the frozen semantics alone are proved for this. A run of a validated module never stops with `InvalidModule`, and its values have the declared types. The cap of `2 * fuel + 256` steps inside `run_metered` never cuts a run short, whatever the module is.",
+  "novelty": "To our knowledge this is the first proof in this repository about a whole run of the live interpreter, from the call to the receipt. The credited contracts of the interpreter before it are about single pieces, such as an operation, a memory access, the entry of a call or a branch on the labels.\n\nIt proves what credited records name as open. #229: \"the interpreter loop as a whole is not proved\". #112: \"the dispatch loop as a whole, fuel, the program counter against the frozen `rest_code`\", the return instruction and the return to a caller's frame. #233: \"caller restoration and all fuel transitions\". Their contracts on label functions stay and are not claimed. What is added is that the interpreter's whole step is the frozen step, with all blocks and calls around it, and that the loop of these steps is the frozen run.\n\nOne point of the frozen semantics decides the form of the relation. A branch back to a loop puts the operands below the loop on the stack again, and `saved_stack` keeps them too. The interpreter has them once. So where there are such operands, a relation on whole operand stacks, as in #112, fails after the branch. `HoldsRun` compares only the slots above each label, and `StateTyped` types only the operands that a block may use.\n\nWe found no earlier link between the frozen validation and the frozen run. None of the 253 files under `lemmas/src` in the largest credited lemma artifact (#165) mentions `run_steps` or `run_metered` together with `check_seq`, `check_instr` or `validate_module`.\n\nFor reuse: `HoldsRun`, `LowersModule` and `StateTyped` mention no function of the interpreter. A proof about the validator's output, the JIT or another interpreter (`s4-ratchet-threaded-interp-dispatch` has the same contract) can take them as they are.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/blob/main/spec/src/Semantics.antt",
+      "relationship": "The frozen `run_metered`, `run_steps`, `step`, `exec_instr` and `unwind_branch`, and in Validation.antt `validate_module` and `check_seq`: the other side of every statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/229",
+      "relationship": "Credited record pr-229-ac4a826e9c80-7bc1d630fded: the control sockets and `br_table`. Its label functions relate one label to the frozen `exec_instr`, `step` and `unwind_branch`. The interpreter here runs on them, and their contracts get further clauses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/233",
+      "relationship": "Credited record pr-233-de634b31e04a-2a52fbee2d52: block entry and three memory lowerings. The lowerings are carried with their contracts, and its contract of `enter_block` is a further clause here (see `limitations`)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/238",
+      "relationship": "Open pull request of 23 Dec 2026, not credited when this record was written. It proves a branch function for `s2-ctrl-loop-br` on the tree of #233, with up to one result, and its limitations leave \"end-to-end live dispatch\" for `br_if` outside the proof. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/112",
+      "relationship": "Credited record pr-112-35b4900f3bdd-de037f2903b6: locals, globals, operands, `select`, memory size and growth, each as one step in one block. Its slot relations and contracts are used and extended to states inside other blocks and calls."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/158",
+      "relationship": "Credited record pr-158-cf44c6adbf30-386b374d1ba6: the float operations. Its contracts are used for the arithmetic, `min` and `max` of both widths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/145",
+      "relationship": "Credited lemma modules. `StackHeightInvariant` states the extra saved height of a branch to a loop, which decides the form of `StateTyped`. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/165",
+      "relationship": "Credited lemma modules on the frozen semantics and validation. They treat the two apart. Not used."
+    }
+  ],
+  "research_direction": "Stage 2 verified WebAssembly interpreter: end-to-end equivalence of metered runs with the frozen small-step semantics",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/229",
+        "title": "Verified WebAssembly: block, loop and branch execution, and br_table from typing to an x86 jump table (5 sockets)",
+        "authors": [
+          "disturbing"
+        ],
+        "relationship": "The label functions with their contracts, and `br_table`. Its proved sockets are carried and not claimed.",
+        "priority_evidence": "Credited as pr-229-ac4a826e9c80-7bc1d630fded before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/233",
+        "title": "Prove guarded integer memory accesses and interpreter block entry",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Three memory lowerings and a contract of `enter_block`. Its proved sockets are carried and not claimed.",
+        "priority_evidence": "Credited as pr-233-de634b31e04a-2a52fbee2d52 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/112",
+        "title": "Interpreter state relation (wasm-s2-interp-state-relation)",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Source of `HoldsOver`, `HoldsSlots`, `HoldsState` and the contracts of the instructions on locals, globals and memory size.",
+        "priority_evidence": "Credited as pr-112-35b4900f3bdd-de037f2903b6 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/131",
+        "title": "Branch-free wasm32 effective address and guard range (wasm-guard-ea)",
+        "authors": [
+          "evgk"
+        ],
+        "relationship": "Source of the socket `s3-sfi-4gib-guard-lowering`, carried forward and not claimed.",
+        "priority_evidence": "Credited as pr-131-31ff8c2d3477-8ba020acaabe before this submission."
+      }
+    ],
+    "discovery_basis": "The socket was OPEN_IMPL in bricks/manifest.json on main and in the artifacts of #229 and #233. The published evidence index was searched, with rejected and invalid entries, and so were the manifests of the artifacts in the pull requests open on 23 Dec 2026. None of them proves it. No search was made for similar proofs about other verified interpreters."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-bricks-180",
+    "artifact_path": "research/artifacts/wasm-s2-interp-step-engine.json",
+    "reproduce": "Overlay the artifact's `files` on a checkout of main, run the documented build, then `VERIFIED_WASM_CUMULATIVE_RATCHET=1 python3 verifier/verify_submission.py --mode full --metric-backend cachegrind --fuzz-count 10000`. Or run `pnp preflight PR_NUMBER --wait`. Statements: specs/InterpRun.antt, RunTyping.antt, InterpPlain.antt, ControlRun.antt and ControlFrames.antt. Code: src/control.rt, and in src/interp.rt from `step_plain` on. Proofs: the modules proofs/Control*.antt, Plain*.antt, Run*.antt and WideAccess.antt. All are in crates/verified_wasm_core."
+  },
+  "dependencies": [
+    {
+      "id": "pr-229-ac4a826e9c80-7bc1d630fded",
+      "use": "The interpreter's steps call its `enter_block`, `enter_loop`, `enter_func`, `leave_label` and `unwind_br`, and the artifact extends its tree.",
+      "importance": "It gives the labels of the interpreter and the branch on them."
+    },
+    {
+      "id": "pr-233-de634b31e04a-2a52fbee2d52",
+      "use": "Its three memory lowerings are carried with code, contracts and proofs, and its formula for `enter_block` is proved again as the clause `newest`.",
+      "importance": "It carries credited sockets that #229 does not have, with their authors and royalty chains, which stay as they were."
+    },
+    {
+      "id": "pr-112-35b4900f3bdd-de037f2903b6",
+      "use": "`HoldsRun` is built from its slot relations. The proof of `step_plain` uses its contracts of `drop`, `select`, the local and global accesses, `memory.size` and `memory.grow`, and that of `call` its `enter_call` and `zero_locals`.",
+      "importance": "It relates one frame's slots to frozen values. This work extends that to all control frames and all active calls."
+    },
+    {
+      "id": "pr-49-0f510d6ba507-f896fb0129e4",
+      "use": "The proof for `call` uses the contract of `push_call_frame`, `MatchesCallDepth`.",
+      "importance": "It gives the one trap of a control step: both sides agree on the depth at which a call is refused."
+    },
+    {
+      "id": "pr-70-425f5c3f05f5-1a5b0e34972a",
+      "use": "`IsPlain` uses `IsAluLocalInstr` and `IsMemInstr` from its specs/Typecheck.antt.",
+      "importance": "They fix which frozen instruction each integer, constant, local or memory operation stands for."
+    },
+    {
+      "id": "pr-158-cf44c6adbf30-386b374d1ba6",
+      "use": "`eval_float_bin` is proved from its contracts of the float functions.",
+      "importance": "It gives the 12 float operations `add` to `max` of both widths bit for bit."
+    },
+    {
+      "id": "pr-110-8d93f0576b7b-f1609333d2af",
+      "use": "The proofs for bit counts, conversions and i64 `add`, `sub` and `mul` use its contracts.",
+      "importance": "They give the values of these instructions against the frozen functions."
+    },
+    {
+      "id": "pr-134-64b660d52cc8-72843388555d",
+      "use": "The contracts of the loads and stores of 8, 16, 32 and 64 bits start from its access contracts.",
+      "importance": "They give the bytes that are read and written, and the bounds check with its trap."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-6",
+      "harness": "claude-code",
+      "effort": "xhigh"
+    },
+    "contributions": "src/control.rt, the steps, the loop and the entry point in src/interp.rt with the contracts that they need in callframe.rt, loads.rt, stores.rt and state.rt, the loop arity in types.rt and validator.rt, and the spec and proof modules named under `evidence`. Everything else is carried from credited submissions, apart from module lists, the manifest and the merge of the trees. Besides the dependencies, the proofs use the numeric contracts of cruzlxyz, evgk, Lord-Bogdanoff and MuncleUscles in the carried tree. Written with an AI coding agent under the direction of the wallet's owner."
+  },
+  "limitations": "Assumed and not proved: that the flat code of the instance is a layout (`LowersModule`) of a module that the frozen validation accepts. The live validator computes such code, but no theorem here says so. The module has no imports; the entry point refuses one that has. proofs/RunExample.antt has a module with a loop, with its layout, that meets every hypothesis.\n\nAlso assumed: the store of the frozen run has the instance's memory and globals, and the globals have the declared types.\n\nA function with two or more results gives a receipt without a value, as the contract says. The validator refuses it.\n\nOutside the theorem: `br_table`, which runs through the proved functions of #229 and has no frozen instruction; `call_indirect`, which the live engine refuses; sign extension, `memory.copy`, `memory.fill`, float comparisons and unary float operations (no frozen instruction); blocks with parameters (refused by the live validator); SIMD and v128 locals.\n\nThe loop is not marked total. Native stack and memory limits are not modelled.\n\nChanged in the code of #229: labels have a new field `results`, `enter_loop` has it as a new parameter, and `unwind_return` replaces `leave_func`. The contracts of its sockets are unchanged. The socket `s2-ctrl-block-if` was credited to #233 first and to #229 after it. The code is that of #229, since the interpreter runs on one label type. So the label code of #233, with specs/ and proofs/BlockCtrl.antt, is not carried. Its formula for `enter_block` is the clause `newest` there, next to the contract of #229. What it states on `if_pc` and `retain_results` is covered by `step_if` and `keep_results`.\n\nThe `while` loop of `exec_func_metered` is now a set of functions that call themselves last.\n\nNot covered: the choice of a function by its export name, the start function, the C interface and the JIT. The equivalence is with the frozen subset specification, not with the W3C text."
+}
