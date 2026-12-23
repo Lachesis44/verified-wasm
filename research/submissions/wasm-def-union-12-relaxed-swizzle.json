@@ -1,0 +1,115 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Define deterministic relaxed_swizzle zeroing refinement in the complete 12-socket extension union",
+  "claim": "This package carries eleven existing Layer-1 extension definitions forward byte for byte with their original authors retained (four credited: tail-call, custom page sizes, relaxed lane selection, multi-memory validation; seven from open preflight-passed PRs: extended-const, multi-memory isolation, wide arithmetic, memory64 bounds, relaxed min/max, relaxed madd/nmadd, memory64 validation) and adds one new socket, s2-ext-relaxed-swizzle, advancing verified_def_sockets from the credited frontier 4 to 12. The new socket commits i8x16.relaxed_swizzle to the deterministic zeroing refinement the relaxed-simd proposal permits: each result lane takes the byte lane of the first operand named by the corresponding index byte when that index is below 16, and is zero for every out-of-range index (16 or more), where the proposal otherwise allows an implementation-defined choice between zero and the index modulo 16. The reference assembles its sixteen committed lanes and is anchored in the frozen semantics through eval_simd_binop SimdOp.v128_and, exactly as the credited relaxed-laneselect socket is anchored; a constructive socket_witness reaches the same vector by a different route (a byte list through Bits.ofBytes) and is checked in both AnTT kernels with no axioms. Beyond the witness, the contract proves the observable lane behaviour of every inhabitant: in-range indices agree with lane selection, out-of-range indices zero their lane, and the identity index vector acts as the identity. The WAST oracle checks 24 assertions covering identity, reversed and arbitrary permutations, boundary index 15 versus 16, and out-of-range indices up to 255 zeroing, rejected by strict Core-2.0 wasmtime and accepted with only relaxed-simd enabled with zero divergence.",
+  "novelty": "No credited or open definition socket covers i8x16.relaxed_swizzle: the credited relaxed-simd definition is lane selection (#161), and the open relaxed-simd definitions are min/max and madd/nmadd (#181), a different opcode family with floating-point lane semantics rather than byte-index selection. This socket is the first definition that resolves the relaxed_swizzle out-of-range nondeterminism into a single deterministic contract, and it proves the resolution lane by lane (in-range selection, out-of-range zeroing, identity) rather than only exhibiting a witness. It also completes the cumulative union: every preflight-passed extension socket known at signing is present exactly once, so the metric advance does not strand any sibling definition outside the frontier package.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/WebAssembly/relaxed-simd/blob/main/proposals/relaxed-simd/Overview.md",
+      "relationship": "The proposal defines i8x16.relaxed_swizzle and permits zero or modulo-16 behaviour for out-of-range indices. We formalize the zeroing refinement against the frozen VerifiedWasmSpec SIMD semantics."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/177",
+      "relationship": "Credited metric-4 package (our multi-memory validation socket on the #161 union); its twelve files are preserved byte for byte."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/180",
+      "relationship": "Open metric-8 union carrying the credited four plus Lord-Bogdanoff's extended-const, multi-memory, wide-arithmetic and memory64 sockets from PRs #83-#86; those files are preserved byte for byte with authors retained."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/181",
+      "relationship": "Open metric-5 package adding relaxed min/max and madd/nmadd sockets; those six files are preserved byte for byte."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/183",
+      "relationship": "Open metric-9 package adding the memory64 validation socket; those three files are preserved byte for byte."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/161",
+      "relationship": "Credited relaxed lane-selection definition inside the carried union; its eval_simd_binop anchoring pattern is the one the new swizzle socket follows."
+    }
+  ],
+  "research_direction": "Deterministic relaxed_swizzle contract and a complete twelve-socket extension-definition frontier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/WebAssembly/relaxed-simd/blob/main/proposals/relaxed-simd/Overview.md",
+        "title": "Relaxed SIMD proposal overview",
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "relationship": "Defines relaxed_swizzle and its implementation-defined out-of-range behaviour; this socket formalizes the zeroing refinement.",
+        "priority_evidence": "The public proposal predates this formalization and fixes the feature being defined."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/177",
+        "title": "Multi-memory module validation definition",
+        "authors": [
+          "mimkhan154665-eng"
+        ],
+        "relationship": "Carry its complete credited twelve-file union forward unchanged.",
+        "priority_evidence": "Previously credited in pr-177-d6746eef749b-3a287a6aea9b."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/180",
+        "title": "Union of all preflight-passed extension sockets",
+        "authors": [
+          "lten033700473",
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "Carry the extended-const, multi-memory isolation, wide-arithmetic and memory64 definition files forward unchanged.",
+        "priority_evidence": "Open PR with hosted preflight passed at metric 8 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/183",
+        "title": "Memory64 module validation definition",
+        "authors": [
+          "Lachesis44"
+        ],
+        "relationship": "Carry the memory64 validation definition files forward unchanged. The relaxed min/max and madd/nmadd files from open PR #181 (williamscarried0-netizen, preflight metric 5) are likewise carried forward unchanged.",
+        "priority_evidence": "Open PR with hosted preflight passed at metric 9 before this submission."
+      }
+    ],
+    "discovery_basis": "We scanned the credited verified-wasm-def-extensions frontier (4 sockets: PRs #32, #82, #161, #177) and every open definition PR (#83-#86, #179, #180, #181, #183). Their socket sets union to eleven distinct definitions with no file-content conflicts, and none covers relaxed_swizzle, the remaining relaxed-simd byte-selection opcode. Adding a zeroing-refinement swizzle socket, validated locally in both AnTT kernels and against the wasmtime single-feature oracle, completes the twelve-socket union."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-def-extensions",
+    "artifact_path": "research/artifacts/wasm-def-union-12-relaxed-swizzle.json",
+    "reproduce": "Run pnp check research/submissions/wasm-def-union-12-relaxed-swizzle.json, then hosted preflight on the PR. The verified-wasm-v1 definition checker isolates each of the twelve proposals in the artifact. For the new directory use python3 verifier/verify_submission.py --mode def --def-manifest proposals/s2-ext-relaxed-swizzle/def.json. Inspect socket_witness and the lane theorems, and check the 24 assertions in relaxed_swizzle.wast."
+  },
+  "dependencies": [
+    {
+      "id": "pr-177-d6746eef749b-3a287a6aea9b",
+      "use": "Carry the credited metric-4 union (tail-call, custom page sizes, relaxed lane selection, multi-memory validation) forward byte for byte as the incumbent frontier package.",
+      "importance": "Preserves every credited extension and its attribution; the new socket is the twelfth checked component of the cumulative metric."
+    },
+    {
+      "id": "pr-161-5c7b7eb6fc5d-3c0834c15e10",
+      "use": "Retain the credited relaxed lane-selection definition inside the carried union unchanged; its frozen-semantics anchoring is the pattern the swizzle socket follows.",
+      "importance": "Keeps the third credited extension and its single-feature check intact."
+    },
+    {
+      "id": "pr-82-7078db8b9ece-2def278a75c5",
+      "use": "Retain the custom page-size definition, construction and oracle inside the carried union unchanged.",
+      "importance": "Keeps the second credited extension and its attribution intact."
+    },
+    {
+      "id": "pr-32-b311c43e1a2b-c59a6b33750e",
+      "use": "Retain the tail-call dispatch specification, constructive proof and oracle inside the carried union unchanged.",
+      "importance": "Keeps the first credited extension and its attribution intact."
+    }
+  ],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "mimkhan154665-eng and Muse authored the s2-ext-relaxed-swizzle socket, its lane theorems and the relaxed_swizzle WAST oracle, and the earlier s1-ext-multi-memory-validation socket. Lord-Bogdanoff authored the tail-call, custom-page-sizes, extended-const, multi-memory, wide-arithmetic and memory64 proposals; MuncleUscles the relaxed lane-selection proposal; williamscarried0-netizen the relaxed min/max and madd/nmadd proposals; Lachesis44 the memory64 validation proposal. Their files remain unchanged with original authors retained in each def.json.",
+    "agent": {
+      "harness": "Muse"
+    },
+    "wallet": "0x5865a35F12D555d6C9857d8dA097FECE2384bE6E"
+  },
+  "limitations": "This is a Layer-1 definition: the runtime stub stays in place and no swizzle implementation is claimed. The socket commits to the zeroing refinement only; an implementation choosing the modulo-16 refinement the proposal also permits would not inhabit this contract. The carried sibling sockets are included for cumulative-metric completeness with attribution; their individual merit belongs to their authors and their open PRs. The WAST oracle observes wasmtime behaviour on the listed cases; it does not by itself prove the AnTT judgment equivalent to wasmtime on all inputs."
+}
