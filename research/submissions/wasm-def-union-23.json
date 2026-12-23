@@ -1,0 +1,106 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Define wide/relaxed validation, multi-memory grow, memory64 copy-fill, relaxed q15mulr and tail-call fuel on complete 17-definition union (4 -> 23)",
+  "claim": "verified-wasm-def-extensions 4 (credited) -> 23: complete public union of the 17 existing definitions in open PR #186 (credited s2 tail-call dispatch, s2 custom-page-sizes, s2 relaxed laneselect, s1 multi-memory validation; open s2 extended-const eval, s2 multi-memory isolation, s2 wide-arithmetic add/sub128 and mul-wide, s2 memory64 bounds, s1 memory64 validation, s1 custom-page-sizes validation, relaxed min/max, madd, swizzle, trunc, s1 tail-call validation, s1 extended-const validation; all carried byte for byte, original authors, NO discovery credit for those 17) + 6 NEW own sockets by ezmlpbarjrej. NEW s1-ext-wide-arithmetic-validation Stage1WideArithmeticValidationExtSocket: i64.add128/sub128 stack type [i64,i64,i64,i64]->[i64,i64] and i64.mul_wide_s/u [i64,i64]->[i64,i64] exactly via frozen step_sig, 12 face theorems (exact/extra stack accepted, missing/wrong-type/empty rejected). NEW s1-ext-relaxed-simd-validation Stage1RelaxedSimdValidationExtSocket: relaxed binary [v128,v128]->[v128], ternary madd/nmadd/laneselect [v128,v128,v128]->[v128], relaxed_trunc [v128]->[v128] via frozen step_sig, 13 face theorems. NEW s2-ext-multi-memory-grow Stage2MultiMemoryGrowExtSocket: per-index memory.grow result/state over a List of memory slots resolved by List.get?, success iff index exists, limits_valid holds and old+delta <= cap (declared max else 65536), returning old pages; failure is atomic and other memories are unchanged, 11 face theorems. NEW s2-ext-memory64-copy-fill Stage2Memory64CopyFillExtSocket: memory64 memory.copy/memory.fill i64-index bounds copy_ok/fill_ok exactly (dst+n and src+n <= pages*65536, zero-length at end accepted, zero-length past end rejected), anchored to width_valid_for/mem_byte_width, 17 face theorems. NEW s2-ext-relaxed-q15mulr Stage2RelaxedQ15MulrExtSocket: i16x8.relaxed_q15mulr_s deterministic refinement, per-lane round((a*b)/2^15) nearest ties-away saturating ((-32768)^2 -> 32767) over WasmVal.vv128 lanes, 14 face theorems; WAST probes only lanes where every legal refinement agrees. NEW s2-ext-tail-call-fuel Stage2TailCallFuelExtSocket: return_call frame reuse leaves call depth unchanged and stays legal at MAX_CALL_DEPTH where ordinary call (+1) is rejected, with exact remaining-fuel accounting anchored to MAX_CALL_DEPTH/apply_fuel/step_rem_fuel, 13 face theorems. Own six contracts antt-check admitted with dual-kernel socket_witness pins (0 rejected/holes/axioms); WAST oracles are single-feature wasmtime probes.",
+  "novelty": "New increment is only the 6 sockets above. Carried s2 wide-arithmetic evaluates add/sub128 values but no socket states its Stage-1 validation stack judgment; carried relaxed sockets evaluate individual ops but none states the relaxed-SIMD validation arities as a judgment. Carried s2 multi-memory proves isolation/copy, not per-index grow result/atomicity/other-memory invariance. Carried s2 memory64 bounds load/store effective addresses, not i64 copy/fill bulk bounds. No carried relaxed socket states q15mulr rounding/saturation. Carried tail-call sockets check dispatch/validation signatures, not frame-reuse depth/fuel accounting against MAX_CALL_DEPTH. Three-gate dedup 2026-12-23: brick ids, socket records and rattle signatures absent from credited frontier 4, bricks and open/merged def PRs through #186. Union disclosure: 17 carried definitions are original authors' work included unchanged so the cumulative package advances 4 -> 23; credit only the 6 new sockets plus union assembly/verification.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/WebAssembly/tail-call/blob/main/proposals/tail-call/Overview.md",
+      "relationship": "return_call/return_call_indirect validation: callee results must match caller results; formalized against frozen ValCtx/step_sig/finish_frame."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/extended-const/blob/main/proposals/extended-const/Overview.md",
+      "relationship": "Constant expressions extended with i32/i64 add/sub/mul and immutable global.get; formalized as whitelist plus frozen check_seq typing."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/relaxed-simd/blob/main/proposals/relaxed-simd/Overview.md",
+      "relationship": "relaxed_trunc permits saturating or indefinite out-of-range/NaN results; the saturating deterministic refinement is formalized lane-exactly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/185",
+      "relationship": "Open 14-definition complete union carried byte for byte, authors retained; none of its sockets states these three judgments."
+    }
+  ],
+  "research_direction": "Wide/relaxed validation, multi-memory grow, memory64 copy-fill, q15mulr, tail-call fuel defs",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Scanned credited frontier 4 and open definition PRs through #186 against the 7 W3C proposals. Wide-arithmetic and relaxed-simd had evaluation sockets but no Stage-1 validation judgments; multi-memory had isolation but no grow semantics; memory64 had load/store bounds but no bulk copy/fill bounds; relaxed q15mulr and tail-call depth/fuel accounting were undefined. All six new sockets anchor to frozen VerifiedWasmSpec; the 17 existing definitions are unioned unchanged.",
+    "sources": [
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Wide Arithmetic proposal overview",
+        "reference": "https://github.com/WebAssembly/wide-arithmetic/blob/main/proposals/wide-arithmetic/Overview.md",
+        "relationship": "Fixes i64.add128/sub128/mul_wide validation formalized here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      },
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Relaxed SIMD proposal overview",
+        "reference": "https://github.com/WebAssembly/relaxed-simd/blob/main/proposals/relaxed-simd/Overview.md",
+        "relationship": "Fixes relaxed op arities and relaxed_q15mulr_s refined deterministically here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      },
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Multi-Memory proposal overview",
+        "reference": "https://github.com/WebAssembly/multi-memory/blob/main/proposals/multi-memory/Overview.md",
+        "relationship": "Fixes per-memory grow semantics formalized here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      },
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Memory64 proposal overview",
+        "reference": "https://github.com/WebAssembly/memory64/blob/main/proposals/memory64/Overview.md",
+        "relationship": "Fixes i64-indexed memory.copy/fill bounds formalized here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-def-union-23.json",
+    "ratchet": "verified-wasm-def-extensions",
+    "reproduce": "pnp check research/submissions/wasm-def-union-23.json; hosted Open-Mathematics-Check preflight isolates each of the 23 proposals; locally the six new contracts antt-check admitted in a DefProposalCheck pin package with dual-kernel antt-core --kernel both passed."
+  },
+  "dependencies": [
+    {
+      "id": "pr-177-d6746eef749b-3a287a6aea9b",
+      "importance": "Preserves the fourth credited extension and its attribution; the new socket is the ninth checked component of the cumulative package.",
+      "use": "Carry the credited multi-memory validation definition forward byte for byte as part of the incumbent metric-4 frontier."
+    },
+    {
+      "id": "pr-161-5c7b7eb6fc5d-3c0834c15e10",
+      "importance": "Keeps the third credited extension and its single-feature check intact.",
+      "use": "Carry the credited relaxed lane-selection definition forward byte for byte."
+    },
+    {
+      "id": "pr-82-7078db8b9ece-2def278a75c5",
+      "importance": "Keeps the second credited extension and its attribution intact.",
+      "use": "Retain the custom page-size definition, construction and oracle unchanged."
+    },
+    {
+      "id": "pr-32-b311c43e1a2b-c59a6b33750e",
+      "importance": "Keeps the first credited extension and its attribution intact.",
+      "use": "Retain the tail-call dispatch specification, constructive proof and oracle unchanged."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x183D76A7882334550E80f3A09E54b27306e800F6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "muse"
+    },
+    "contributions": "ezmlpbarjrej and Muse authored s1-ext-wide-arithmetic-validation, s1-ext-relaxed-simd-validation, s2-ext-multi-memory-grow, s2-ext-memory64-copy-fill, s2-ext-relaxed-q15mulr and s2-ext-tail-call-fuel (contracts, witnesses, proofs, WAST oracles) in this submission; the other 17 definitions are carried byte for byte under their original def.json authors with no discovery credit claimed."
+  },
+  "limitations": "Layer-1 definitions only: runtime stubs stay, no implementation claimed. Validation sockets state stack judgments via frozen step_sig, not binary decoding. Relaxed q15mulr commits to the saturating ties-away refinement the proposal permits; its WAST probes only refinement-invariant lanes. Tail-call fuel accounting models depth/fuel, not full frame contents."
+}
