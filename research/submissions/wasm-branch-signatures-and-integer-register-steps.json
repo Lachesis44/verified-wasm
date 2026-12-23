@@ -1,0 +1,143 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Prove branch label lookup, integer conversions and i32 bitwise lowering",
+  "claim": "Resolve a branch depth to the exact borrowed type row, including empty rows. The live validator uses the active prefix of reusable rows at br and br_if. The lookup agrees with the frozen innermost-first list, including rejection beyond the outer label. In the JIT, i32.wrap_i64 and both i64.extend_i32 variants implement the frozen conversion on the low word. The three i32 logical operations consume two register operands and return the zero-extended binary result. The proofs use the actual appended bytes at arbitrary positions in a code image.",
+  "novelty": "Lookup tracks rows in frame insertion order. A length invariant maps the live slot index and depth to the reversed list without constructing that list at runtime. The two branch lemmas connect the observed row to the frozen typing rules. Loop targets receive entry parameters. Blocks receive result types. For a register conversion the proof fixes the complete final machine state and relates it to the typed Wasm stack, even with arbitrary high bits in the input register. The binary proof tolerates either model choice for the auxiliary flag and keeps every other general register and memory unchanged. Each proof also tracks the code suffix, abstract stack effect and trap list.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/51",
+      "relationship": "cruzlxyz proved the logical operations in the interpreter. This package proves the x86 steps for the same three Wasm instructions. Credited as pr-51-d1d0422da7b7-c8b36ea8f5a0."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/110",
+      "relationship": "MuncleUscles proved the interpreter conversions. Here the low word determines the result of the emitted register operation, even with arbitrary upper bits. Credited as pr-110-8d93f0576b7b-f1609333d2af."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/15",
+      "relationship": "Our earlier source contribution introduced LogicalOps including flag_cases and lift32. This package uses those facts for a complete x86 register frame in the live compiler. The original source PR did not earn research credit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/17",
+      "relationship": "The earlier source work carried the register lemmas with the arithmetic and shift proofs. We reuse the logic facts at an arbitrary code position. The original source PR did not earn research credit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/178",
+      "relationship": "Start from the 93-entry package and reuse ConstMov.loaded and its push byte sequence in the conversion proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/80",
+      "relationship": "Reuse the register-state convention, relocation-preserving emitter state, instruction fetch step and proof of continued user mode."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/103",
+      "relationship": "Feed the three logical selectors into the checked i32 register encoder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/75",
+      "relationship": "Call emit_movsxd with RAX as both destination and source of the signed conversion."
+    }
+  ],
+  "research_direction": "Connect the validator’s exact branch signatures and the JIT’s emitted integer steps to the same frozen Wasm model.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/178",
+        "title": "Indexed block types and linked constant lowering",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Start from the 93-entry package and reuse ConstMov.loaded and its push byte sequence in the conversion proof.",
+        "priority_evidence": "Credited as pr-178-4230c16a5a50-08ad60523a98 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/80",
+        "title": "Linked x86 instruction execution",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Reuse the register-state convention, relocation-preserving emitter state, instruction fetch step and proof of continued user mode.",
+        "priority_evidence": "Credited as pr-80-7868b125a147-d320158a9ac2 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/103",
+        "title": "Typed x86 encoders",
+        "authors": [
+          "disturbing"
+        ],
+        "relationship": "Feed the three logical selectors into the checked i32 register encoder.",
+        "priority_evidence": "Credited as pr-103-6b5a80a777c2-7ae504224ea6 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/75",
+        "title": "Sign-extension instruction encoder",
+        "authors": [
+          "akwayi20"
+        ],
+        "relationship": "Call emit_movsxd with RAX as both destination and source of the signed conversion.",
+        "priority_evidence": "Credited as pr-75-b2c4f08d1d0a-b40f2b2218c0 before this submission."
+      }
+    ],
+    "discovery_basis": "We compared the branch validator with the frozen label convention and examined the existing division lowering and certified register operations. The two new register contracts share the calling convention of the division emitter. Independent probes use V8, direct word arithmetic, complete memory images and the prior native build. Carried records preserve their implementation authors and royalty chains. The cumulative validator retains the stack representation in #70 (pr-70-425f5c3f05f5-1a5b0e34972a) and Lord-Bogdanoff's unreachable-stack algebra from #68 (pr-68-99100dc1242c-aaa59ef89da6)."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-bricks-180",
+    "artifact_path": "research/artifacts/wasm-branch-signatures-and-integer-register-steps.json",
+    "reproduce": "Run pnp check research/submissions/wasm-branch-signatures-and-integer-register-steps.json and pnp preflight PR_NUMBER --wait. In the extracted tree run python3 verifier/verify_submission.py --mode auto --cumulative-ratchet --metric-backend cachegrind --fuzz-count 10000. Inspect LabelArity, IntConv and LowerBitwise, then follow their call sites in validator.rt and jit.rt."
+  },
+  "dependencies": [
+    {
+      "id": "pr-178-4230c16a5a50-08ad60523a98",
+      "use": "Start from the 93-entry package and reuse ConstMov.loaded and its push byte sequence in the conversion proof.",
+      "importance": "The same materialized stack now receives a converted value instead of a freshly loaded literal. Indexed block types supply the label rows used by the validator."
+    },
+    {
+      "id": "pr-80-7868b125a147-d320158a9ac2",
+      "use": "Reuse the register-state convention, relocation-preserving emitter state, instruction fetch step and proof of continued user mode.",
+      "importance": "These rules place each emitted operation at an offset inside an arbitrary enclosing image."
+    },
+    {
+      "id": "pr-103-6b5a80a777c2-7ae504224ea6",
+      "use": "Feed the three logical selectors into the checked i32 register encoder.",
+      "importance": "The lowering proof must establish exactly which suffix the live encoder appends before applying the x86 step."
+    },
+    {
+      "id": "pr-42-2d69fd4a395a-8b3e9156e6a0",
+      "use": "Apply the existing LeImm prefix result to arbitrary previously emitted code.",
+      "importance": "It identifies the bytes seen by instruction fetch independently of the size of the preceding image."
+    },
+    {
+      "id": "pr-166-8b551ba54ce9-27cbb75ca8b8",
+      "use": "Apply VStack.push to the converted result after the register instruction and preserve the existing metering around the live emitter.",
+      "importance": "The separate materialization theorem needs aligned scratch space for one more slot and preserves the values below that slot."
+    },
+    {
+      "id": "pr-152-512dde83f334-9b10fb3d6f8e",
+      "use": "Use the existing checked type table when initializing the function label and reading block result types.",
+      "importance": "Function and block labels can have different signatures at the same physical depth across successive validations."
+    },
+    {
+      "id": "pr-75-b2c4f08d1d0a-b40f2b2218c0",
+      "use": "Call emit_movsxd with RAX as both destination and source of the signed conversion.",
+      "importance": "The checked encoder fixes the exact three-byte instruction whose register effect is related to the signed Wasm result."
+    },
+    {
+      "id": "pr-94-afa5d4355f99-d8d41d369146",
+      "use": "Apply SfiRun.same to the register updates for the integer result and the scratch-stack pointer.",
+      "importance": "The argument preserves untouched registers and lets the push proof recover the stack pointer after the conversion."
+    }
+  ],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars directed the work. Codex and subagents developed the lookup, conversion and logical-operation proofs, connected them to the live code and compared the native builds against independent arithmetic and control-flow models. The cumulative manifest retains the authors and royalty chains of earlier proofs.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Parallel Rattle and AnTT proofs, independent models and native replay"
+    },
+    "wallet": "0x9749f3ae9865a4723105D4c518696aF6397A6067"
+  },
+  "limitations": "The row lookup proof permits any signature length. Its branch corollaries assume agreement between active rows and the frozen context. The validator still accepts at most one result and defers block parameters. Lookup borrows the row. Growing the reusable table can allocate. Both x86 contracts start after metering and operand pops. Their depth counts register operands. Logical operations start with zero-extended RAX and RCX and may change status flags. The extra conversion-and-push theorem assumes aligned scratch space and valid lower slots. Whole functions, metering and the live frame updates remain outside these proofs. Conversions add instruction bytes. The earlier float restrictions still apply."
+}
