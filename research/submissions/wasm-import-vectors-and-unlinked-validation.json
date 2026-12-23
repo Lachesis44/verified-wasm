@@ -1,0 +1,143 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Prove import vectors, scalar globals and element segments in the module decoder",
+  "claim": "This package adds three bounded section contracts. The import grammar consumes both UTF-8 names and one typed descriptor per declaration in source order. It retains duplicate pairs. The global grammar matches scalar constants and the type, mutability, exact bit pattern and end marker of each initializer, subject to the float setting. The element grammar handles flags 0 through 7 with literal i32 active offsets, including index and expression vectors, nulls, table selection and type tags. Each parser agrees with its sequential grammar on success and rejection and consumes the complete bounded section. The live integration also validates imported index prefixes and global.get initializers. A nonempty import list cannot instantiate under the current ABI with no host bindings.",
+  "novelty": "New ImportVectors, GlobalInitializers and ElementInitializers proofs relate balanced traversals to sequential grammars. Splitting a counted prefix preserves order, rejection and the exact unread suffix even with nested counts or variable-width fields. The global proof transports raw float payloads through checked integer loads. The module reader separates the four imported index spaces, offsets defined function bodies by imported function count alone and tracks references to immutable imported globals without evaluating them. Both execution paths reject unlinked modules before initialization or code emission.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/194",
+      "relationship": "Carry the full 100-socket tree into the branch that adds all three section proofs and the import-aware validation path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/166",
+      "relationship": "Use decode_name twice per import and the existing table entry reader for table descriptors. Reuse typed element tags, the table cursor lemma and active data helpers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/173",
+      "relationship": "Use MatchesSleb64 for the signed i64 immediate in a constant initializer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/152",
+      "relationship": "Use the signed i32 reader and TypeViews.vector_view. Add the element check before the original memory and start sequence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/134",
+      "relationship": "Use the checked scalar loads for f32 and f64 immediate bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/66",
+      "relationship": "Use the bounded uleb_prefix reader for modes, indices and counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/8",
+      "relationship": "Reuse StartSection.past and not_ble in the new cursor proofs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/71",
+      "relationship": "Retain the section-order and byte-window path that calls both new readers on a bounded payload."
+    }
+  ],
+  "research_direction": "Connect exact section grammars to the module index spaces and distinguish decoding, validation, linking and instantiation.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/194",
+        "title": "Cumulative integer and compiler package",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Carry the full 100-socket tree into the branch that adds all three section proofs and the import-aware validation path.",
+        "priority_evidence": "Credited as pr-194-634c268ce11c-a528dd4880ff before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/166",
+        "title": "UTF-8 names, table declarations and active data vectors",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Use decode_name twice per import and the existing table entry reader for table descriptors. Reuse typed element tags, the table cursor lemma and active data helpers.",
+        "priority_evidence": "Credited as pr-166-8b551ba54ce9-27cbb75ca8b8 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/8",
+        "title": "Start-section cursor lemmas",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "Reuse StartSection.past and not_ble in the new cursor proofs.",
+        "priority_evidence": "Credited as pr-8-2ceca27efe4d-c500f3fe97ae before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/71",
+        "title": "Section framing and order",
+        "authors": [
+          "cruzlxyz"
+        ],
+        "relationship": "Retain the section-order and byte-window path that calls both new readers on a bounded payload.",
+        "priority_evidence": "Credited as pr-71-e11bc48b9709-bd4ba538732b before this submission."
+      }
+    ],
+    "discovery_basis": "The original import and element sections deferred and scalar globals used a procedural reader. We separated the wire formats from the contextual checks and used the bounded data-vector proofs to derive exact traversal laws. The three new lemma modules and their integration are our work. We retained existing authorship and royalty entries."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-bricks-180",
+    "artifact_path": "research/artifacts/wasm-import-vectors-and-unlinked-validation.json",
+    "reproduce": "Run pnp check research/submissions/wasm-import-vectors-and-unlinked-validation.json and pnp preflight PR_NUMBER --wait. In the extracted tree run python3 verifier/verify_submission.py --mode auto --cumulative-ratchet --metric-backend cachegrind --fuzz-count 10000. Inspect ImportSection, ElementSection, GlobalSection and their live callers in decoder.rt, validator.rt, interp.rt and jit.rt."
+  },
+  "dependencies": [
+    {
+      "id": "pr-194-634c268ce11c-a528dd4880ff",
+      "use": "Carry the full 100-socket tree into the branch that adds all three section proofs and the import-aware validation path.",
+      "importance": "This keeps the validator, interpreter and JIT entry points together so initialized global observations can be checked in both engines."
+    },
+    {
+      "id": "pr-166-8b551ba54ce9-27cbb75ca8b8",
+      "use": "Use decode_name twice per import and the existing table entry reader for table descriptors. Reuse typed element tags, the table cursor lemma and active data helpers.",
+      "importance": "The cursor after a name determines the next length or descriptor. Exact byte windows also connect the new nested vectors to earlier data and offset proofs."
+    },
+    {
+      "id": "pr-173-33a6dc902380-67d398b92365",
+      "use": "Use MatchesSleb64 for the signed i64 immediate in a constant initializer.",
+      "importance": "Both padded and minimal encodings must leave exactly the terminating byte and the rest of the vector."
+    },
+    {
+      "id": "pr-152-512dde83f334-9b10fb3d6f8e",
+      "use": "Use the signed i32 reader and TypeViews.vector_view. Add the element check before the original memory and start sequence.",
+      "importance": "This supplies signed i32 initializer and offset values. It also establishes the position of the range check in the native instantiation path."
+    },
+    {
+      "id": "pr-134-64b660d52cc8-72843388555d",
+      "use": "Use the checked scalar loads for f32 and f64 immediate bytes.",
+      "importance": "Reading the bits as integers preserves the full payload, including signed zero and NaN bits."
+    },
+    {
+      "id": "pr-66-aebfc0a05544-e7b4ae8e1a38",
+      "use": "Use the bounded uleb_prefix reader for modes, indices and counts.",
+      "importance": "A nested count must stop at the current section end and expose its exact suffix."
+    },
+    {
+      "id": "pr-8-2ceca27efe4d-c500f3fe97ae",
+      "use": "Reuse StartSection.past and not_ble in the new cursor proofs.",
+      "importance": "They distinguish a failed read at a boundary from a successful read of a following field."
+    },
+    {
+      "id": "pr-71-e11bc48b9709-bd4ba538732b",
+      "use": "Retain the section-order and byte-window path that calls both new readers on a bounded payload.",
+      "importance": "The payload end excludes the following section, including when a length prefix or final expression is unfinished."
+    }
+  ],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars directed the work. Codex and subagents wrote three section grammars, their Rattle implementations and AnTT proofs, integrated validation and execution guards and developed independent V8 and native checks. Earlier implementations retain their recorded authors and royalty chains.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Parallel parser proofs, separate differential oracle and native verification"
+    },
+    "wallet": "0x9749f3ae9865a4723105D4c518696aF6397A6067"
+  },
+  "limitations": "The frozen module has no import or element field. The new exact section grammars reuse frozen types and decoding primitives. The contracts end at the section result for the specified profiles. Contextual validation, symbolic global.get initializers, diagnostic replay, bounds checks and unlinked rejection are executable integration outside those theorems. Metadata records unresolved values. No host linker, host execution, executable table operations, extended constant expressions or multi-memory support is provided. Passive data and vector operations remain deferred. The restriction on combining float memory and float arithmetic remains. Only V8 can observe linked objects in the independent tests."
+}
