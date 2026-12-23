@@ -1,0 +1,143 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Prove guarded integer memory accesses and interpreter block entry",
+  "claim": "Four new implementation contracts cover byte, halfword and qword memory lowering and the interpreter's block labels. In the linked image each proved access starts with its Wasm operands in registers. A successful load puts the decoded word in RAX. A successful store updates the guest slice and preserves memory outside the guest. The bounds failure reaches the shared exit without writing. The interpreter appends a live label with the supplied arity, operand height and continuation for a block or if. Its newest label projects to the corresponding frozen CtrlFrame.",
+  "novelty": "One index determines the Wasm operand type, memory width, register representation and exact x86 suffix. We prove that combining adjacent physical pieces respects their offsets and use this to handle an eight-byte access without enumerating partitions. The two-byte signed path now reads and sign-extends directly into EAX. Block entry and the if selector operate on the actual interpreter path. The proof links the newest runtime record to frozen block and if semantics under arbitrary saved-stack and instruction interpretations. Additional lemmas relate scalar retention to restoration on normal and depth-zero exits.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/42",
+      "relationship": "Use LeImmProofs.le32_bytes and le32_is_toBytes to connect emitted offsets and guard widths to model fields."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/49",
+      "relationship": "Keep push_call_frame at the call boundary. Integrate the live labels with the saved activations in callframe.rt."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/94",
+      "relationship": "Generalize SfiAccess, SfiStep, SfiFollow and the physical piece lemmas. Keep the existing dword and guard contracts alongside the new cases."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/112",
+      "relationship": "Apply StateModel.From, arguments, extended_from and take_is to the preserved prefix and retained scalar word."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/25",
+      "relationship": "This earlier SIB encoder established the standalone dword load. The new accesses add linked simulations from the guard to the actual guest instruction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/187",
+      "relationship": "The current interpreter uses our earlier label arity and validation work. The new runtime label stores the validated arity and continuation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/229",
+      "relationship": "Parallel work by disturbing also covers block entry. We developed our label representation and scalar retention proof independently. No code or proof from that submission is used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/228",
+      "relationship": "The local and parametric frame rules remain in this cumulative build. We extend the shared x86 access modules without changing the prior contracts. Credited as pr-228-5fa0b89aab3e-93e8e8f468f4."
+    }
+  ],
+  "research_direction": "Preserve the Wasm frame across native guest-memory accesses and structured interpreter transitions.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/42",
+        "title": "Immediate encodings",
+        "authors": [
+          "akwayi20"
+        ],
+        "relationship": "Use LeImmProofs.le32_bytes and le32_is_toBytes to connect emitted offsets and guard widths to model fields.",
+        "priority_evidence": "Credited as pr-42-2d69fd4a395a-8b3e9156e6a0 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/49",
+        "title": "Bounded calls in the interpreter",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "Keep push_call_frame at the call boundary. Integrate the live labels with the saved activations in callframe.rt.",
+        "priority_evidence": "Credited as pr-49-0f510d6ba507-f896fb0129e4 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/94",
+        "title": "Guest memory guard and dword accesses",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Generalize SfiAccess, SfiStep, SfiFollow and the physical piece lemmas. Keep the existing dword and guard contracts alongside the new cases.",
+        "priority_evidence": "Credited as pr-94-afa5d4355f99-d8d41d369146 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/112",
+        "title": "Interpreter state and slot relation",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Apply StateModel.From, arguments, extended_from and take_is to the preserved prefix and retained scalar word.",
+        "priority_evidence": "Credited as pr-112-35b4900f3bdd-de037f2903b6 before this submission."
+      }
+    ],
+    "discovery_basis": "We traced the full guarded load and store paths through the existing dword simulation. The general split argument arose from following how physical pieces are grouped and then ordered. We traced the flattened interpreter across nested blocks, loops and calls to identify which saved state a live label must retain. We checked independent Wasm and native executions, including partial out-of-bounds requests, writes before a later trap and jumps across nested labels. An independent encoder reconstructed the old and new images after the narrower value pop and direct sign extension changed their lengths. This cumulative build retains the 18 SIMD proofs by Mojtabaa09 from #203. We checked the interaction with vector values on pop, including calls and loops with mixed scalar and vector operands."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-bricks-180",
+    "artifact_path": "research/artifacts/wasm-simd-guarded-access-and-block-labels.json",
+    "reproduce": "Run pnp check research/submissions/wasm-simd-guarded-access-and-block-labels.json and pnp preflight PR_NUMBER --wait. In the extracted tree run python3 verifier/verify_submission.py --mode auto --cumulative-ratchet --metric-backend cachegrind --fuzz-count 10000. Trace jit_sfi.rt through SfiContracts, SfiFollow, SfiWidths, SfiStep, SfiAccess, SfiAccess16, SfiAccess64 and SfiCut. Compare callframe.rt and interp.rt with BlockCtrl."
+  },
+  "dependencies": [
+    {
+      "id": "pr-42-2d69fd4a395a-8b3e9156e6a0",
+      "use": "Use LeImmProofs.le32_bytes and le32_is_toBytes to connect emitted offsets and guard widths to model fields.",
+      "importance": "Both the optional offset and the guard width must be decoded at their exact positions."
+    },
+    {
+      "id": "pr-49-0f510d6ba507-f896fb0129e4",
+      "use": "Keep push_call_frame at the call boundary. Integrate the live labels with the saved activations in callframe.rt.",
+      "importance": "Call depth must track activations rather than the number of active block and loop labels."
+    },
+    {
+      "id": "pr-80-7868b125a147-d320158a9ac2",
+      "use": "Apply DivRemProgram.one, DivRemArrive.still_user, DivRemLower.rel32 and DivRemLink.patch_in to linked access runs.",
+      "importance": "The suffix must execute in the same code image as its patched trap exit and begin with the registers left by the guard."
+    },
+    {
+      "id": "pr-94-afa5d4355f99-d8d41d369146",
+      "use": "Generalize SfiAccess, SfiStep, SfiFollow and the physical piece lemmas. Keep the existing dword and guard contracts alongside the new cases.",
+      "importance": "All widths share the interpretation of access success, out-of-bounds failure and the separation between guest memory and the rest of the machine."
+    },
+    {
+      "id": "pr-112-35b4900f3bdd-de037f2903b6",
+      "use": "Apply StateModel.From, arguments, extended_from and take_is to the preserved prefix and retained scalar word.",
+      "importance": "The concrete restored operand slice must encode the expected value above the saved prefix."
+    },
+    {
+      "id": "pr-134-64b660d52cc8-72843388555d",
+      "use": "Retain the live byte, halfword and qword interpreter operations as the comparison path for the corresponding native accesses.",
+      "importance": "Their offset, width and truncation behavior provide an independent execution path on the same modules."
+    },
+    {
+      "id": "pr-152-512dde83f334-9b10fb3d6f8e",
+      "use": "Apply the singleton lemma from InitModel in the new block-result retention proof.",
+      "importance": "It identifies the one-element suffix with the concrete result retained above a saved stack."
+    },
+    {
+      "id": "pr-228-5fa0b89aab3e-93e8e8f468f4",
+      "use": "Extend the cumulative compiler and interpreter after the local-frame changes. Preserve the shared scratch and guest access machinery that the local proof uses.",
+      "importance": "The guest extensions and local operations must coexist on the same machine state and keep the prior frame and stack contracts."
+    }
+  ],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars directed the work. Codex and subagents developed the width-indexed machine proofs, guest memory arguments and live control labels, integrated the new paths and prepared independent image, fuel and memory checks. Earlier work retains its authorship and royalty chains.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Parallel memory and frame proofs with differential verification"
+    },
+    "wallet": "0x9749f3ae9865a4723105D4c518696aF6397A6067"
+  },
+  "limitations": "Memory proofs assume the specified placement, valid sandbox, register operands and trap pads. They cover i32.load8_u, i32.store8, both i32.load16 variants, i32.store16 and full i64.load/store. The surrounding stack pops and fuel charges are outside the access chunk. Scalar sign extension on the operand stack is now separate from guest loads. The block proof assumes interpretations of saved heights and PCs and covers entry, selection and scalar result retention. Full validation of PCs, arbitrary-depth unwinding, caller restoration and all fuel transitions remain open. The interpreter now stores active labels as well as suspended callers. Deeply nested blocks can grow the vector. The previous scalar-result and float restrictions remain. No speed claim."
+}
