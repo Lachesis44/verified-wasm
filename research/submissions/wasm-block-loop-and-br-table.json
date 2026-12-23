@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Verified WebAssembly: block, loop and branch execution, and br_table from typing to an x86 jump table (5 sockets)",
+  "claim": "Dissolves five open sockets on top of the merged research overlay. Rattle and AnTT, no axioms or holes.\n\nCONTROL (s2-ctrl-block-if, s2-ctrl-loop-br): entering block, loop and if, leaving a label and unwinding a branch produce the state of the frozen exec_instr, step and unwind_branch, field by field. The interpreter uses these functions.\n\nBR_TABLE (s1-typecheck-br-table-indirect, br_table part only; s2-ctrl-br-table; s3-lower-br-table): the validator checks br_table against every label type, the interpreter selects the target, and the JIT lowers it through a jump table with a proof on the x86 model. The frozen specification has no br_table, so the contracts are stated on the frozen br: the reading of the W3C rule is ours.\n\ncall_indirect, also named in the title of the s1 socket, is typed exactly as the frozen check_instr does it, but not executed: a well-typed call_indirect is still refused once the module is validated.",
+  "novelty": "First proved implementations of these five sockets in the merged research overlay when submitted, and the first br_table support in the engine across validator, interpreter and JIT.",
+  "prior_art": [
+    {
+      "reference": "W3C WebAssembly Core Specification 2.0, sections 3.3.8 and 4.4.8",
+      "relationship": "The typing and execution rules implemented here."
+    },
+    {
+      "reference": "Pull request 98 of this repository",
+      "relationship": "Names the two control sockets only as downstream consumers. Nothing was copied."
+    }
+  ],
+  "research_direction": "Verified WebAssembly: exact correspondence of decoding and execution with the frozen specification and the x86 model",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "None of the five sockets was proved in the research overlay when this was written."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-bricks-180",
+    "artifact_path": "research/artifacts/wasm-block-loop-and-br-table.json",
+    "reproduce": "Overlay the artifact's files on main, then run the documented bazel build, cargo test --release --locked -p verified-wasm, and verifier/verify_submission.py --mode static-and-antt --check-rattle --cumulative-ratchet."
+  },
+  "dependencies": [
+    {
+      "id": "pr-112-35b4900f3bdd-de037f2903b6",
+      "use": "HoldsSlots from the interpreter state specification is reused.",
+      "importance": "It relates the flat value stack to the frozen values."
+    },
+    {
+      "id": "pr-66-aebfc0a05544-e7b4ae8e1a38",
+      "use": "Comparison and decoding lemmas are reused in the new proofs.",
+      "importance": "They give the values compared by the bounds check."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x458d5090F517cA1F3E77d7fB35c818F3186885ff",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-6",
+      "harness": "claude-code"
+    },
+    "contributions": "Original code, contracts, proofs and wiring, written by AI coding agents (Claude) directed by the wallet's owner."
+  },
+  "limitations": "call_indirect is typed, not executed; its table lookup and immediate decoding are not proved. return has no contract, unwind_br is not proved total, and the interpreter loop as a whole is not proved. That the live validator establishes the premises of the control contracts is not proved. The JIT lowering of block, loop, if, br and br_if is unchanged and unproved; only br_table lowering is proved. The speed gate was not run."
+}
