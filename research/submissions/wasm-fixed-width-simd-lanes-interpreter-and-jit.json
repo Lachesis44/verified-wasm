@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Prove 18 fixed-width SIMD sockets and run v128 code in the interpreter and the x86-64 JIT (100 -> 118)",
+  "claim": "Proves 18 of the 20 Stage 4 SIMD sockets, each with the function that its manifest entry fixes. exec_v128_load equals the frozen mem_load_bytes and decode_load_val, with the exact out-of-bounds trap. The five bitwise operations, i32x4.add and i64x2.add equal the frozen eval_simd_binop on the whole 128-bit value. The frozen syntax has no other SIMD operation, so the rest are stated lane by lane with the frozen scalar operation that the W3C text uses: swizzle, splat, replace_lane, i8x16 shl, add_sat_u and bitmask, i16x8 shr_u, add_sat_s and extadd_pairwise_u, i32x4 shl and extmul_low_u, i64x2 extmul_low_s, and f32x4.add and f64x2.add with canonical NaNs. Every contract fixes the number of lanes and all their bits. LIVE PATH: the validator now decodes and types the fixed-width SIMD instructions behind the 0xFD prefix, except for the float/integer conversions and the relaxed ones. The interpreter runs them and calls all 18 proved functions. The JIT lowers the same set to SSE4.2 and uses the proved bounds check for memory. A v128 takes two slots of the operand stack in both engines, so stack heights, branches and fuel need no special case. The base overlay is the credited 100-socket fork #194, whose sockets are all kept. Checked by Rattle and AnTT with no axioms or holes.",
+  "novelty": "First implementations of 16 of these sockets in any submission, and the first live v128 path in the core. Every open pull request was scanned: only #160 claims SIMD sockets, two of these 18. The shift, add, saturating and widening operations are built from the proved scalar i32 and i64 functions, so their proofs reuse the scalar contracts through a lane-list argument. The 128-bit statements follow from the lanes by one packing lemma. The JIT needed no new trap or fuel machinery, because it keeps each v128 as two ordinary stack slots.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/194",
+      "relationship": "Live-best 100-socket incumbent and base of this overlay. Its sockets are kept with their code, proofs and authorship."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/160",
+      "relationship": "Open, unreviewed. It claims s4-simd-v128-bitwise and s4-simd-splat-all-lanes. The function names agree because the manifest fixes them. Nothing is imported from it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/blob/main/spec/src/Semantics.antt",
+      "relationship": "Frozen eval_simd_binop, scalar operations, mem_load_bytes and decode_load_val, on which all contracts are stated."
+    },
+    {
+      "reference": "https://www.w3.org/TR/wasm-core-2/#vector-instructions",
+      "relationship": "W3C definition of the lane operations that the frozen syntax does not have."
+    }
+  ],
+  "research_direction": "Stage 4 v128 SIMD sockets in Rattle + AnTT, with a live interpreter and JIT path",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/194",
+        "title": "Verify x86 register arithmetic, shifts, rotations and i64 logic",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Direct ancestor overlay, preserved in full and extended by this record.",
+        "priority_evidence": "Credited as pr-194-634c268ce11c-a528dd4880ff before this submission."
+      }
+    ],
+    "discovery_basis": "bricks/manifest.json lists all 20 Stage 4 SIMD sockets as OPEN_IMPL in every credited artifact. A scan of the artifacts of all pull requests on 2026-12-23 found only the open #160 claiming any of them."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-fixed-width-simd-lanes-interpreter-and-jit.json",
+    "reproduce": "Run pnp check research/submissions/wasm-fixed-width-simd-lanes-interpreter-and-jit.json. Overlay the artifact files on the research checkout and run bazel build //crates/verified_wasm_core and python3 verifier/verify_submission.py --mode full --cumulative-ratchet. Contracts: specs/SimdLanes. Proved functions: src/simd_lanes, simd_small, simd_float. Proofs: proofs/SimdWords, SimdSmall, SimdLists. Live path: src/simd_validate, simd_exec, simd_ops, simd_vec, simd_proved and load_v128 in src/interp.rt, src/jit_simd and jit_simd_lanes.",
+    "ratchet": "verified-wasm-bricks-180"
+  },
+  "dependencies": [
+    {
+      "id": "pr-194-634c268ce11c-a528dd4880ff",
+      "use": "Its complete overlay is preserved: 100 sockets with their contracts, proofs, call sites and manifest entries.",
+      "importance": "Live-best direct ancestor. 100 of the 118 sockets come from it and its own ancestors."
+    },
+    {
+      "id": "pr-45-5fb3197c52b6-319ddfd623f7",
+      "use": "i32x4.add, i8x16.add_sat_u, i16x8.add_sat_s, extadd_pairwise_u and i32x4.extmul_low_u build on the i32 add, sub and mul function.",
+      "importance": "Its contract turns each lane into the frozen eval_i32_binop."
+    },
+    {
+      "id": "pr-51-d1d0422da7b7-c8b36ea8f5a0",
+      "use": "The three proved lane shifts call its i32_shift, and proofs/SimdSmall.antt uses shr_exact from its BitOps32 module.",
+      "importance": "It supplies the shift semantics for lanes of 8, 16 and 32 bits."
+    },
+    {
+      "id": "pr-110-8d93f0576b7b-f1609333d2af",
+      "use": "i64x2.add and i64x2.extmul_low_s call its i64 arithmetic and its sign extension from 32 bits.",
+      "importance": "Both 64-bit lane operations follow from these two contracts."
+    },
+    {
+      "id": "pr-158-cf44c6adbf30-386b374d1ba6",
+      "use": "f32x4.add and f64x2.add call its deterministic scalar additions on each lane.",
+      "importance": "The canonical NaN of every lane comes from its contracts."
+    },
+    {
+      "id": "pr-131-31ff8c2d3477-8ba020acaabe",
+      "use": "proofs/SimdLists.antt uses the memory-window lemmas of its LoadWindow module.",
+      "importance": "They relate a slice of memory to the frozen mem_load_bytes, in bounds and out of bounds."
+    },
+    {
+      "id": "pr-94-afa5d4355f99-d8d41d369146",
+      "use": "Every SIMD memory access of the JIT goes through its proved emit_sfi_check, for widths of 1 to 16 bytes.",
+      "importance": "The sandbox bound of the new machine code rests on this contract."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "The three proved SIMD modules, their contracts and proofs, and the SIMD validation, interpreter and JIT modules with their call sites. Written with an AI coding agent under the direction of the wallet owner."
+  },
+  "limitations": "Each socket's contract covers the one function that the manifest names, not its whole instruction family. The other lane operations, the validation of SIMD code, the 16-byte store and all SIMD machine code have no functional theorem. They have only Rattle's safety proofs and differential tests: every accepted SIMD opcode was run on random and edge-case operands in the interpreter, the JIT and wasmi, with equal results up to the choice of NaN. s4-simd-x86-avx2-jit-lowering and s4-simd-float-int-lanes stay open. Modules with a v128 local, global, block result, parameter or result, with float/integer lane conversions, or with relaxed SIMD are still refused as unsupported. The JIT code needs SSE4.2. The two popcnt emitters move from jit.rt to jit_popcnt.rt unchanged, and the validation of drop and select moves to simd_validate.rt, to keep files within the size limits. Rattle and AnTT are research previews; host FFI remains trusted."
+}
