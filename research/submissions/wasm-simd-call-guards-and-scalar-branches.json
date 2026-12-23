@@ -1,0 +1,143 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Prove scalar x86 encoding, signed truncation, branch unwinding and direct call guards",
+  "claim": "Four implementation contracts cover the integer result or trap of i32.trunc_f64_s, a branch through nested interpreter labels, the depth check at a direct call, and the encoding of scalar SSE arithmetic and quiet comparisons. The encoder fixes the exact operand order and fetched instruction for every low XMM pair in both precisions. The branch proof binds label selection to the live stack mutation and the frozen unwind_branch. The guard proof executes the linked machine instructions up to the depth trap pad entry on failure or through the callee argument base adjustment on success.",
+  "novelty": "A single verified encoder is now on the generated arithmetic, conversion and canonicalization paths. It specializes the CPU feature bit for the opcode and transports the vendor-pair decode to the original processor. The signed truncation proof recovers a significand from binary64 fields, divides before applying the sign, and handles the asymmetric endpoint at negative two to the thirty-first power. The interpreter retains function labels and the decoded branch depth instead of rewriting a function exit to Return before interpretation. The proof separates suspended callers from active labels and characterizes the target occurrence even when control records recur. A compact JAE guard checks the depth before any argument movement or context write, with the update and frame transition tied to the same entry state.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/64",
+      "relationship": "Truncation uses CanonNan.field64_exp and field64_mant for the exponent and fraction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/22",
+      "relationship": "ScalarEmit uses DivEnc.low_reg to construct the two low-register witnesses passed to scalar_decode."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/103",
+      "relationship": "Reuse the register encoders, ModR/M builder and emitted_with contract to lift both-vendor decoding to fetch at RIP."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/42",
+      "relationship": "DepthGoals imports LeImmProofs.le32_bytes and le32_is_toBytes to relate the guard branch field to the encoded displacement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/75",
+      "relationship": "akwayi20 (pr-75-b2c4f08d1d0a-b40f2b2218c0). The signed narrow conversion path uses MOVSXD from the earlier extension encoder work."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/158",
+      "relationship": "disturbing (pr-158-cf44c6adbf30-386b374d1ba6). The existing FloatSig validation, scalar lowering and canonicalization paths supply the operands for this encoder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/166",
+      "relationship": "MuncleUscles (pr-166-8b551ba54ce9-27cbb75ca8b8). The guard uses FuelMachine.rax_store and the fuel proof's frame-preservation lemmas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/203",
+      "relationship": "Mojtabaa09 (pr-203-764a5bf3b655-c15fbb0ec268). The cumulative build retains all 18 SIMD contracts, their authors and the corresponding execution paths."
+    }
+  ],
+  "research_direction": "Connect execution across structured branches, low-register scalar operations and direct calls.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/64",
+        "title": "Binary floating-point field proofs",
+        "authors": [
+          "cruzlxyz"
+        ],
+        "relationship": "Truncation uses CanonNan.field64_exp and field64_mant for the exponent and fraction.",
+        "priority_evidence": "Credited as pr-64-6bba9da7976d-fe329a90cec3 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/22",
+        "title": "Low-register decoder witnesses",
+        "authors": [
+          "evgk"
+        ],
+        "relationship": "ScalarEmit uses DivEnc.low_reg to construct the two low-register witnesses passed to scalar_decode.",
+        "priority_evidence": "Credited as pr-22-1f2f1437e3ba-bcd689429168 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/103",
+        "title": "X86 encoder streams and feature specialization",
+        "authors": [
+          "disturbing"
+        ],
+        "relationship": "Reuse the register encoders, ModR/M builder and emitted_with contract to lift both-vendor decoding to fetch at RIP.",
+        "priority_evidence": "Credited as pr-103-6b5a80a777c2-7ae504224ea6 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/42",
+        "title": "Little-endian immediate representation",
+        "authors": [
+          "akwayi20"
+        ],
+        "relationship": "DepthGoals imports LeImmProofs.le32_bytes and le32_is_toBytes to relate the guard branch field to the encoded displacement.",
+        "priority_evidence": "Credited as pr-42-2d69fd4a395a-8b3e9156e6a0 before this submission."
+      }
+    ],
+    "discovery_basis": "We followed operand and control stack effects from validation through both engines, compared linked bytes with the frozen decoder and checked numeric boundary behavior against V8. A separate reconstruction from predecessor machine images accounts for the moved stack adjustment, the two shorter immediates per guard and all relative targets. We tested the cutoff between 512 and 513 parameters, nested function exits, repeated label shapes and fuel boundaries. This cumulative build retains the 18 SIMD proofs by Mojtabaa09 from #203. We checked the interaction with vector values on pop, including calls and loops with mixed scalar and vector operands. The control proofs were developed independently of disturbing’s parallel #229, which also handles loop branches and has a separate br_table implementation. We compared the public scope and preflight metric. No source was taken from that PR."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-bricks-180",
+    "artifact_path": "research/artifacts/wasm-simd-call-guards-and-scalar-branches.json",
+    "reproduce": "Run pnp check research/submissions/wasm-simd-call-guards-and-scalar-branches.json and pnp preflight PR_NUMBER --wait. In the extracted tree run python3 verifier/verify_submission.py --mode auto --cumulative-ratchet --metric-backend cachegrind --fuzz-count 10000. Trace jit_float.rt into ScalarSse, ScalarDecode and ScalarEmit, word_convert.rt into Truncation, callframe.rt into BranchRoute and BranchGoals, and jit_fuel.rt into CallDepth, DepthMachine and DepthRun."
+  },
+  "dependencies": [
+    {
+      "id": "pr-64-6bba9da7976d-fe329a90cec3",
+      "use": "Truncation uses CanonNan.field64_exp and field64_mant for the exponent and fraction.",
+      "importance": "They tie the arithmetic on raw u64 inputs to the frozen binary64 representation."
+    },
+    {
+      "id": "pr-22-1f2f1437e3ba-bcd689429168",
+      "use": "ScalarEmit uses DivEnc.low_reg to construct the two low-register witnesses passed to scalar_decode.",
+      "importance": "This places the actual source and destination XMM register numbers in the vendor decode proof."
+    },
+    {
+      "id": "pr-103-6b5a80a777c2-7ae504224ea6",
+      "use": "Reuse the register encoders, ModR/M builder and emitted_with contract to lift both-vendor decoding to fetch at RIP.",
+      "importance": "The new argument supplies the scalar float AST and its CPU feature without weakening prefix or suffix preservation."
+    },
+    {
+      "id": "pr-42-2d69fd4a395a-8b3e9156e6a0",
+      "use": "DepthGoals imports LeImmProofs.le32_bytes and le32_is_toBytes to relate the guard branch field to the encoded displacement.",
+      "importance": "The execution trace must reach the linked trap pad at the target of the emitted relative jump."
+    },
+    {
+      "id": "pr-80-7868b125a147-d320158a9ac2",
+      "use": "Reuse DivRemLink.patch, DivRemLower.rel32 and execution traces to identify the jump field after relocation.",
+      "importance": "The direct-call guard checks both the taken and fall-through path after the placeholder is replaced."
+    },
+    {
+      "id": "pr-94-afa5d4355f99-d8d41d369146",
+      "use": "Use SfiMachine.borrow and steps to compose the guard comparison and preserve the context outside the depth field.",
+      "importance": "Register comparison alone would not establish preservation of the caller's live argument slots."
+    },
+    {
+      "id": "pr-112-35b4900f3bdd-de037f2903b6",
+      "use": "Reuse StateModel arguments and frame relations when relating a raw suffix to the selected frozen branch.",
+      "importance": "The preserved outer activation matters for recursion and function exits."
+    },
+    {
+      "id": "pr-233-de634b31e04a-2a52fbee2d52",
+      "use": "Build on the verified control label representation and interpreter block entry with caller-specific saved heights and continuations.",
+      "importance": "This is the immediate source of the runtime label stack and earlier simulation and frame lemmas."
+    }
+  ],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars directed the work. Codex and subagents implemented the conversion paths, branch representation, guard and scalar encoder, developed the Rattle and AnTT proofs and checked the results with independent execution and byte comparisons. The cumulative source retains prior authors and their royalty chains.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Parallel machine and interpreter proofs with independent image tests"
+    },
+    "wallet": "0x9749f3ae9865a4723105D4c518696aF6397A6067"
+  },
+  "limitations": "The frozen instruction syntax lacks a float-to-integer operation. The numeric proof applies the Core truncation rule directly to a frozen binary64 word. Only i32.trunc_f64_s has this functional proof. The other conversion forms and their machine results have differential coverage. Mixed floating-point memory and conversion modules now defer at socket 224 after type checking. The predecessor deferred conversions at 225. The scalar encoder proves decode and fetch for SSE or SSE2 with registers 0 through 7. It does not prove arithmetic semantics. The four arithmetic opcodes are their own selectors, with all other selectors mapped to UCOMIS. The branch proof is for the scalar label profile, interpreted saved heights and continuations. The zero-condition br_if step is proved in the frozen model. Whole-function flattening and end-to-end live dispatch for that case remain outside the proof. A separate vector records suspended callers. The guard assumes the stated machine layout and linked branch. It adjusts at most 4096 argument bytes. Larger calls make a separate subtraction outside the theorem. The guard proof ends before the trap pad executes. Callee execution, stack allocation, return and speed remain outside these claims."
+}
