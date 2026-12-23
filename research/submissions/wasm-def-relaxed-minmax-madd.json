@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Define deterministic relaxed SIMD min/max and unfused madd/nmadd sockets (3 -> 5)",
+  "claim": "Extends the three credited Layer-1 definitions (tail-call, custom-page-sizes, relaxed-laneselect, preserved byte-identical) with two new relaxed-simd sockets, advancing verified_def_sockets from 3 to 5. s2-ext-relaxed-min-max (subopcodes 269-272) commits f32x4/f64x2 relaxed_min/relaxed_max to the Core 2.0 choice on every lane: canonical NaN propagation and the signed-zero rule, defined lane by lane over the frozen eval_f32_binop/eval_f64_binop, with lane-projection, NaN-lane and signed-zero-lane theorems for every socket inhabitant and a constructive socket_witness. s2-ext-relaxed-madd (subopcodes 261-264) commits f32x4/f64x2 relaxed_madd/relaxed_nmadd to the unfused rounding choice: the product is rounded and canonicalized by the frozen scalar evaluator before the addition (subtraction c - a*b for nmadd), with lane-projection and exact-arithmetic lane theorems and a constructive socket_witness. Both include byte-array Matches interfaces with dispatch-agreement proofs over the full subopcode intervals and .wast oracles probing only lanes where every permitted relaxed choice agrees.",
+  "novelty": "First verified Layer-1 contracts for relaxed min/max and relaxed madd/nmadd in this registry. The min/max socket pins the two nondeterministic choices the proposal leaves open (NaN propagation versus returning the other operand, and the sign of a zero result from opposite-signed zeros) to the Core 2.0 scalar semantics and proves the pinned NaN and signed-zero lane behaviour for every inhabitant, not just the witness. The madd socket pins the intermediate rounding point to the unfused choice and proves exact lane values where fused and unfused rounding coincide, giving implementers a deterministic contract that a later Layer-2 implementation can dissolve against.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/WebAssembly/relaxed-simd/blob/main/proposals/relaxed-simd/Overview.md",
+      "relationship": "The relaxed-simd proposal defines relaxed_min/relaxed_max with implementation-chosen NaN and signed-zero behaviour and relaxed_madd/relaxed_nmadd with implementation-chosen intermediate rounding; both sockets formalize one permitted deterministic refinement of each."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/161",
+      "relationship": "Credited relaxed-laneselect definition (verified_def_sockets = 3 with tail-call and custom-page-sizes); its three proposals are preserved byte-identical in this cumulative package and the new sockets follow its dispatch and byte-array interface pattern."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/82",
+      "relationship": "Credited custom-page-sizes definition, preserved byte-identical."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/32",
+      "relationship": "Credited tail-call definition, preserved byte-identical."
+    }
+  ],
+  "research_direction": "Deterministic Layer-1 contracts for relaxed SIMD nondeterminism over frozen VerifiedWasmSpec",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/WebAssembly/relaxed-simd/blob/main/proposals/relaxed-simd/Overview.md",
+        "title": "Relaxed SIMD proposal",
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "relationship": "Defines the relaxed min/max and madd/nmadd instructions, their subopcodes and the permitted implementation choices that these sockets refine deterministically.",
+        "priority_evidence": "The public proposal fixes the instruction semantics and opcode assignments before this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/161",
+        "title": "Relaxed SIMD lane selection definition",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Credited cumulative three-definition package preserved byte-identical here; pattern for dispatch, Matches interface and wast probing only where all permitted choices agree.",
+        "priority_evidence": "Merged PR #161 on research at dc9324dd; live best verified_def_sockets = 3."
+      }
+    ],
+    "discovery_basis": "Formalized the Core-choice refinement of relaxed min/max and the unfused refinement of relaxed madd/nmadd directly over the frozen scalar float evaluator, proved lane projection via ofLanes/lane roundtrips, and probed only choice-invariant lanes in the wast oracles."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-def-relaxed-minmax-madd.json",
+    "reproduce": "Run pnp check research/submissions/wasm-def-relaxed-minmax-madd.json. For each new directory run python3 verifier/verify_submission.py --mode def --def-manifest proposals/s2-ext-relaxed-min-max/def.json and proposals/s2-ext-relaxed-madd/def.json. Inspect socket_witness, lane_*, nan_lane_*, zero_lane_* and exact_lane_* theorems and the 12 assertions in each wast oracle.",
+    "ratchet": "verified-wasm-def-extensions"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "muse"
+    },
+    "contributions": "williamscarried0-netizen and Muse authored the two new proposals (s2-ext-relaxed-min-max and s2-ext-relaxed-madd: def.json, socket contracts with constructive witnesses and lane theorems, wast oracles); the three previously credited proposals by Lord-Bogdanoff and MuncleUscles are preserved byte-identical for royalty attribution."
+  },
+  "limitations": "Layer-1 definitions only; runtime stubs remain for a later Layer-2 implementation. The Core-choice NaN/signed-zero behaviour and the unfused madd rounding are each one permitted refinement of the relaxed proposal, not a claim about arbitrary relaxed execution; wast oracles probe only lanes where all permitted choices agree."
+}
