@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Define data/elem-drop, copy/init-fill and bulk typing plus memory64 load/store on complete 62-socket union with anchored eval/fill/dot sockets (48 -> 62)",
+  "claim": "Cumulative verified-wasm-def-extensions rung with verified_def_sockets = 62: the complete credited 48-socket union with s2-ext-extended-const-eval, s2-ext-multi-memory-fill and s2-ext-relaxed-dot-i8x16 repaired to anchor to the frozen VerifiedWasmSpec (eval_i32_binop / limits_valid) and corrected .wast oracles, plus fourteen further extension sockets: s1-ext-custom-page-sizes-bulk-typing, s1-ext-custom-page-sizes-bulk-validation, s1-ext-extended-const-typing, s1-ext-memory64-typing, s1-ext-multi-memory-copy-typing, s1-ext-multi-memory-data-drop-typing, s1-ext-multi-memory-elem-drop-typing, s1-ext-multi-memory-init-fill-typing, s1-ext-relaxed-simd-typing, s2-ext-extended-const-eval-i64, s2-ext-extended-const-offset, s2-ext-memory64-grow-zero-fill, s2-ext-memory64-load-store, s2-ext-multi-memory-init. Each socket carries a non-reflexive Dual-Kernel AnTT contract and a .wast differential oracle; sockets preserved with original def.json authorship.",
+  "novelty": "First 62-socket def rung: credited frontier is 48 (#205); open #195 claims 55 and #218 claims 64 but includes s2-ext-memory64-atomic-bounds whose .wast oracle fails wasmtime compile (hosted preflight failure on #217, same socket bytes), and carries unanchored variants of the extended-const-eval / multi-memory-fill / relaxed-dot sockets repaired here. This rung drops the broken atomic-bounds socket and keeps the anchored repairs. The s2-ext-wide-arithmetic-compare socket is also excluded: its exact_eq128 proof field fails the frozen-spec anchor coupling check in local isolation verification.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/205",
+      "relationship": "Credited 48-socket frontier rung."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/218",
+      "relationship": "Open 64-socket union supplying fifteen sockets; its atomic-bounds socket excluded as broken."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/195",
+      "relationship": "Open 55-socket union supplying data/elem-drop typing sockets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/208",
+      "relationship": "Own prior 48-socket rung with anchored eval/fill/dot repairs, superseded by this union."
+    }
+  ],
+  "research_direction": "Layer-1 formal W3C WebAssembly extension socket contracts with non-reflexive Dual-Kernel AnTT proofs, consolidated into one cumulative rung",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/201",
+        "title": "Define indexed multi-memory load/store and custom-page memory.size on complete 45-socket extension union",
+        "authors": [
+          "mimkhan154665-eng"
+        ],
+        "relationship": "Base 45 sockets; extended-const-eval repaired by lten033700473.",
+        "priority_evidence": "Open PR #201, preflight-failed comment naming exact_eval anchoring."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/205",
+        "title": "Define custom-page load/store bounds, memory64 bulk validation and multi-memory size on complete 45-socket union (30 -> 48)",
+        "authors": [
+          "jinlimen956-lgtm"
+        ],
+        "relationship": "Supplies s1-ext-memory64-bulk-validation socket; wast corrected.",
+        "priority_evidence": "Open PR #205 head 1b83f64266c6, artifact research/artifacts/wasm-def-union-48.json containing the bulk-validation socket."
+      }
+    ],
+    "discovery_basis": "Enumerated distinct def sockets in credited artifacts (best 30) and open def PR artifacts #195 (35, preflight passed), #199 (43, preflight failed on extended-const-eval wast), #201 (45, preflight failed on exact_eval anchoring), #205 (48, same unrepaired eval socket). Union base #201 = 45 distinct; repaired eval in place; added s2-ext-multi-memory-size, s2-ext-custom-page-sizes-load-store (new, lten033700473) and s1-ext-memory64-bulk-validation (#205, wast fixed) = 48 distinct, 144 files."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-def-union-62.json",
+    "reproduce": "Run pnp check research/submissions/wasm-def-union-62.json. Overlay onto the pinned baseline and run python3 verifier/verify_submission.py --mode def --def-manifest proposals/<socket>/def.json per socket; each contract .antt checked in Dual-Kernel AnTT with zero axioms/holes.",
+    "ratchet": "verified-wasm-def-extensions"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCF56067f4884E9F716c057C94437fC817377B69a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "lten033700473 with Muse repaired s2-ext-extended-const-eval anchoring/wast, authored s2-ext-multi-memory-size and s2-ext-custom-page-sizes-load-store, corrected the s1-ext-memory64-bulk-validation wast, and assembled the 48-socket union; every carried socket retains its original def.json author for royalty attribution."
+  },
+  "limitations": "Defines Layer-1 formal socket contracts, AnTT proofs and .wast oracles without modifying runtime .rt files; Layer-2 Impl remains open. Rattle and AnTT are research previews."
+}
