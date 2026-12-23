@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Define wide mul_wide_u/s and custom-page-sizes validation on complete 12-definition union (4 -> 14)",
+  "claim": "verified-wasm-def-extensions 4 (credited) -> 14: complete public union of the 12 existing definitions (credited tail-call, custom-page-sizes growth, relaxed-laneselect, s1-multi-memory-validation; open extended-const, s2-multi-memory, wide-arithmetic add/sub128, s2-memory64, s1-memory64-validation, relaxed-min-max, relaxed-madd, relaxed-swizzle; all carried byte for byte, original authors, NO discovery credit for those 12) + 2 NEW own sockets by rojinasharkar55-eng, exact statements/proofs below.\nNEW s2-ext-wide-arithmetic-mul-wide Stage2WideMulExtSocket{validate,mul_u,mul_s,typing,unsigned_exact,signed_exact}: typing:(st:StackState)->validate st = step_sig [i64,i64] [i64,i64] st; unsigned_exact:(a b:U64)->mul_u a b = Result.ok (Bits.toNat a * Bits.toNat b); signed_exact:(a b:U64)->mul_s a b = Result.ok (signed_product a b), where sign_bit a = if 2^63 <= Bits.toNat a then 1 else 0 and signed_product a b = reduce-below-2^128 of (ua*ub + 2^128 + sign_bit a*sign_bit b*2^128 - 2^64*(sign_bit a*ub + sign_bit b*ua)) via one conditional subtraction of 2^128. Witness: validate=step_sig form (typing refl), mul_u=lambda a b. Result.ok (Bits.toNat b * Bits.toNat a) (unsigned_exact ap Result.ok omega), mul_s=lambda a b. Result.ok (signed_product a b) (signed_exact refl). Proved: unsigned_product_lt ua*ub<2^128 (grind from BitVec.toNat_lt); split_product lo=p%2^64,hi=p/2^64,lo,hi<2^64,lo+2^64*hi=p (omega); signed_product_lt <2^128 (grind, sign cases); signed_agrees_unsigned for ua,ub<2^63 (grind); sign_bit<=1 (by_cases/rw); core_mul_total eval_i64_binop I64BinOp.mul never traps (refl); faces (-1)*s2=2^128-2, (-1)*s(-1)=1, INT_MIN*s(-1)=2^63, (2^64-1)*u(2^64-1)=2^128-2^65+1 (refl). WAST mul_wide_u/s asserts incl. those values.\nNEW s1-ext-custom-page-sizes-validation Stage1CustomPageSizesValidationExtSocket{validate,exact_validation}: exact_validation:(byte_pages:Bool)(m:WasmModule)->validate byte_pages m = (len m.mems<=1 && all m.mems (limits_valid (page_bound byte_pages)) && all m.exports (export_valid m) && elim (resolve_func_sigs m.types m.funcs) [none->false | some sigs->all m.funcs (validate_func m sigs)]), page_bound true=4294967296, page_bound false=65536. Witness validate=validate_page_size_module (exact refl). Proved: core_agreement validate false m = validate_module m (refl); limits_bound_mono limits_valid 65536 -> limits_valid 4294967296 (grind_qf); byte-page 65537..4294967296 accepted, full 4294967296 accepted, 4294967297 rejected, core 65537 rejected, inverted 3>2 rejected both sizes, two memories rejected (refl/by_cases). WAST (memory 65537 131072 (pagesize 1)) size/grow/load/store + (pagesize 65536) + inverted assert_invalid.\nVerified locally: each of 14 contracts antt check exit0 in DefProposalCheck pin package (own two --no-cache: 19 and 13 decl, 0 rejected/holes); no axiom/sorry/admit, .antt lines <=320.",
+  "novelty": "New increment is only the 2 sockets above. mul_wide_u/s are the remaining wide-arithmetic instructions: the carried s2-ext-wide-arithmetic contract defines only add128/sub128 typing and carry/borrow conservation (its WAST probes mul_wide but no socket field states the product); here the full 128-bit product, sign-bit correction, limb split and bound are the contract. s1-ext-custom-page-sizes-validation is the Stage-1 judgment for custom page sizes: the carried s2 socket defines store growth at a page size, not which modules validate; here the bound moves to 2^32 one-byte pages while cap/export/signature/body conjuncts stay frozen, with core agreement at 65536. Three-gate dedup 2026-12-23: both brick ids, socket records and rattle signatures have 0 hits in evidence-branch index, bricks/manifest and all 181 PR titles/bodies incl. closed. Union disclosure: 11 carried definitions are original authors' work included unchanged so the cumulative checked package advances 4 -> 14; credit only the 2 new sockets plus union assembly/verification.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/WebAssembly/wide-arithmetic/blob/main/proposals/wide-arithmetic/Overview.md",
+      "relationship": "Defines i64.mul_wide_u/i64.mul_wide_s producing the 128-bit product low limb first; formalized here against Bits.toNat and frozen step_sig/eval_i64_binop."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/custom-page-sizes/blob/main/proposals/custom-page-sizes/Overview.md",
+      "relationship": "Memory types carry a page size of 1 or 65536; limits are bounded by 2^32 bytes of capacity. Formalized as a Stage-1 validation judgment against frozen validate_module."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/85",
+      "relationship": "Open s2-ext-wide-arithmetic (Lord-Bogdanoff) carried byte for byte; add128/sub128 only, no mul_wide socket field."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/82",
+      "relationship": "Credited s2-ext-custom-page-sizes growth socket carried byte for byte; Stage-2 store growth, not module validation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/183",
+      "relationship": "Open s1-ext-memory64-validation plus the 8-definition package carried byte for byte, authors retained."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/181",
+      "relationship": "Open relaxed min/max and madd sockets carried byte for byte, author retained."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/184",
+      "relationship": "Open relaxed-swizzle socket carried byte for byte, author mimkhan154665-eng retained."
+    }
+  ],
+  "research_direction": "Exact Layer-1 contracts for wide widening multiplication and custom-page-size module validation on the complete definition union",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Scanned credited frontier 4 (PRs 32/82/161/177) and open definition PRs 83-86,179-183 against the 7 W3C proposals. No socket states the mul_wide product (wide socket is add/sub128) or the custom-page-sizes validation judgment (carried socket is store growth). Both new sockets anchor to frozen VerifiedWasmSpec; the 12 existing definitions are unioned unchanged.",
+    "sources": [
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Wide Arithmetic proposal overview",
+        "reference": "https://github.com/WebAssembly/wide-arithmetic/blob/main/proposals/wide-arithmetic/Overview.md",
+        "relationship": "Fixes mul_wide_u/s semantics formalized here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      },
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Custom Page Sizes proposal overview",
+        "reference": "https://github.com/WebAssembly/custom-page-sizes/blob/main/proposals/custom-page-sizes/Overview.md",
+        "relationship": "Fixes page-size memory types formalized here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-def-union-14.json",
+    "ratchet": "verified-wasm-def-extensions",
+    "reproduce": "pnp check research/submissions/wasm-def-union-14.json; hosted Open-Mathematics-Check preflight isolates each of the 14 proposals; locally each contract antt-checks exit0 in a DefProposalCheck pin package (own two --no-cache)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-177-d6746eef749b-3a287a6aea9b",
+      "importance": "Preserves the fourth credited extension and its attribution; the new socket is the ninth checked component of the cumulative package.",
+      "use": "Carry the credited multi-memory validation definition forward byte for byte as part of the incumbent metric-4 frontier."
+    },
+    {
+      "id": "pr-161-5c7b7eb6fc5d-3c0834c15e10",
+      "importance": "Keeps the third credited extension and its single-feature check intact.",
+      "use": "Carry the credited relaxed lane-selection definition forward byte for byte."
+    },
+    {
+      "id": "pr-82-7078db8b9ece-2def278a75c5",
+      "importance": "Keeps the second credited extension and its attribution intact.",
+      "use": "Retain the custom page-size definition, construction and oracle unchanged."
+    },
+    {
+      "id": "pr-32-b311c43e1a2b-c59a6b33750e",
+      "importance": "Keeps the first credited extension and its attribution intact.",
+      "use": "Retain the tail-call dispatch specification, constructive proof and oracle unchanged."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1cCF32BeF7Dca3fA4446e51935f2070c478ffA8E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "rojinasharkar55-eng authored s2-ext-wide-arithmetic-mul-wide and s1-ext-custom-page-sizes-validation (contracts, witnesses, proofs, WAST oracles) in this submission; the other 12 definitions are carried byte for byte under their original def.json authors with no discovery credit claimed."
+  },
+  "limitations": "Layer-1 definitions only: runtime stubs stay, no implementation claimed. Mul-wide pack value is stated as a natural below 2^128 with limb split proved, not as a pair of U64 limbs in the socket record. Custom-page validation takes the decoded page-size flag as input; frozen WasmModule does not record page size, and function-body checking remains frozen validate_func. Carried open definitions are not yet credited and are included unchanged only so the cumulative package clears the frontier."
+}
