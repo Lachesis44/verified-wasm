@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Define relaxed dot-add accumulate, memory64 memory.init bounds and multi-memory grow validation on complete 27-definition union (14 -> 30)",
+  "claim": "verified-wasm-def-extensions 14 (credited) -> 30: complete public union of the 27 definitions in open PR #191 (credited frontier incl. s1 memory64/custom-page-sizes validation and relaxed swizzle; open wide/relaxed/tail-call/extended-const validation, multi-memory isolation/grow/copy, wide-arithmetic, memory64 bounds/copy-fill, relaxed min/max/madd/trunc/q15mulr/dot, extended-const eval/global, tail-call fuel/step; all carried byte for byte, original authors, NO discovery credit for those 27) + 3 NEW own sockets by jinlimen956-lgtm. NEW s2-ext-relaxed-dot-add Stage2RelaxedDotAddExtSocket: i32x4.relaxed_dot_i8x16_i7x16_add_s exact four-product i8-by-i7 sums plus accumulator saturating to i32 over WasmVal.vv128 lanes, 7 face theorems; WAST probes only i7 lanes and non-overflowing accumulators where every legal refinement agrees. NEW s2-ext-memory64-init Stage2Memory64InitExtSocket: memory64 memory.init i64 destination bounds init_ok exactly (dst+n <= pages*65536 and src+n <= data-segment length, zero-length at either end accepted, zero-length past either end rejected), anchored to width_valid_for/mem_byte_width, 11 face theorems. NEW s1-ext-multi-memory-grow-validation Stage1MultiMemoryGrowValidationExtSocket: indexed memory.grow x / memory.size x validation in ValCtx, index resolves in ctx.mems and stack transition is exactly frozen step_sig ([i32]->[i32] grow, []->[i32] size), 13 face theorems (first/second/third memory accepted, extra stack preserved, missing/i64 delta and unknown index rejected). Own three contracts antt check admitted 0 rejected/0 holes with dual-kernel socket_witness pins (antt-core --kernel both passed, axioms none); WAST oracles are single-feature wasmtime probes.",
+  "novelty": "New increment is only the 3 sockets above. Carried s2-ext-relaxed-dot states the i16 pair form, not the i32 four-product accumulate form with saturating accumulator. Carried s2 memory64 bounds load/store effective addresses and copy/fill bulk ranges, not memory.init whose source bound is the passive data-segment length rather than a second memory range. Carried s1 multi-memory validation removes the module single-memory cap and s2 multi-memory grow fixes per-index run-time results, but no socket states the instruction-level indexed grow/size stack-typing judgment in ValCtx. Three-gate dedup 2026-12-23: brick ids, socket records and rattle signatures absent from credited frontier, the union-27 artifact of PR #191, and open/merged def PR titles and artifacts through #191. Union disclosure: 27 carried definitions are original authors' work included unchanged so the cumulative package advances 14 -> 30; credit only the 3 new sockets plus union assembly/verification.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/WebAssembly/relaxed-simd/blob/main/proposals/relaxed-simd/Overview.md",
+      "relationship": "relaxed_dot_i8x16_i7x16_add_s accumulate lane semantics; exact saturating refinement formalized over frozen WasmVal.vv128 lanes."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/memory64/blob/main/proposals/memory64/Overview.md",
+      "relationship": "memory.init with i64 destination; formalized against frozen width_valid_for/mem_byte_width."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/multi-memory/blob/main/proposals/multi-memory/Overview.md",
+      "relationship": "Indexed memory.grow/memory.size validation; formalized against frozen ValCtx/step_sig."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/191",
+      "relationship": "Open 27-definition complete union carried byte for byte, authors retained; none of its sockets states these three judgments."
+    }
+  ],
+  "research_direction": "Relaxed dot-add accumulate, memory64 init bounds, multi-memory grow validation defs",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Scanned credited frontier and open definition PRs through #191 against the 7 W3C proposals. Relaxed-SIMD had the dot pair form but no accumulate form; memory64 had load/store and copy/fill bounds but no memory.init segment bound; multi-memory had module validation and run-time grow but no indexed grow/size stack judgment. All three new sockets anchor to frozen VerifiedWasmSpec; the 27 existing definitions are unioned unchanged from PR #191.",
+    "sources": [
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Relaxed SIMD proposal overview",
+        "reference": "https://github.com/WebAssembly/relaxed-simd/blob/main/proposals/relaxed-simd/Overview.md",
+        "relationship": "Fixes relaxed dot-product lane semantics refined deterministically here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      },
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Multi-Memory proposal overview",
+        "reference": "https://github.com/WebAssembly/multi-memory/blob/main/proposals/multi-memory/Overview.md",
+        "relationship": "Fixes per-memory grow semantics formalized here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      },
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Memory64 proposal overview",
+        "reference": "https://github.com/WebAssembly/memory64/blob/main/proposals/memory64/Overview.md",
+        "relationship": "Fixes i64-indexed memory.init bounds formalized here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-def-union-30.json",
+    "ratchet": "verified-wasm-def-extensions",
+    "reproduce": "pnp check research/submissions/wasm-def-union-30.json; hosted Open-Mathematics-Check preflight isolates each of the 30 proposals; locally the three new contracts antt check admitted (0 rejected, 0 holes) in a DefProposalCheck pin package with dual-kernel antt-core --kernel both passed (axioms none)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-177-d6746eef749b-3a287a6aea9b",
+      "importance": "Preserves the fourth credited extension and its attribution; the new socket is the checked component of the credited frontier-9 package of the cumulative package.",
+      "use": "Carry the credited multi-memory validation definition forward byte for byte as part of the incumbent credited frontier."
+    },
+    {
+      "id": "pr-161-5c7b7eb6fc5d-3c0834c15e10",
+      "importance": "Keeps the third credited extension and its single-feature check intact.",
+      "use": "Carry the credited relaxed lane-selection definition forward byte for byte."
+    },
+    {
+      "id": "pr-82-7078db8b9ece-2def278a75c5",
+      "importance": "Keeps the second credited extension and its attribution intact.",
+      "use": "Retain the custom page-size definition, construction and oracle unchanged."
+    },
+    {
+      "id": "pr-32-b311c43e1a2b-c59a6b33750e",
+      "importance": "Keeps the first credited extension and its attribution intact.",
+      "use": "Retain the tail-call dispatch specification, constructive proof and oracle unchanged."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x0d6979c704E3DAC45dd459dF5Dc56ab6c18c1Ed2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "muse"
+    },
+    "contributions": "jinlimen956-lgtm and Muse authored s2-ext-relaxed-dot-add, s2-ext-memory64-init and s1-ext-multi-memory-grow-validation (contracts, witnesses, proofs, WAST oracles) in this submission; the other 27 definitions are carried byte for byte from PR #191 under their original def.json authors with no discovery credit claimed."
+  },
+  "limitations": "Layer-1 definitions only: runtime stubs stay, no implementation claimed. Relaxed dot-add commits to the exact saturating-accumulate refinement the proposal permits; its WAST probes only refinement-invariant lanes. Memory64 init models bounds, not byte copying or segment dropping. Multi-memory grow validation states the stack judgment via frozen step_sig, not binary decoding or run-time growth."
+}
