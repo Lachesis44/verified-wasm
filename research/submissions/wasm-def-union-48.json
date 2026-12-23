@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Define memory64 bulk validation, custom-page bulk validation and multi-memory size on complete 45-socket union (30 -> 48)",
+  "claim": "verified-wasm-def-extensions 30 (credited) -> 48: complete public union of the 45 definitions in open PR #201 (credited 30 incl. relaxed dot-add, memory64 init and multi-memory grow validation; open multi-memory typing/load-store/fill/init-fill/init-fill-typing, custom-page typing/grow/init/copy-fill/size/load-store, memory64 grow/size, extended-const global, relaxed trunc f64x2, tail-call indirect; carried byte for byte except s2-ext-custom-page-sizes-load-store, stated here in our own anchored form; original authors retained, NO discovery credit for those 45) + 3 NEW own sockets by jinlimen956-lgtm. NEW s1-ext-memory64-bulk-validation Stage1Memory64BulkValidationExtSocket: memory.copy/fill/init validation in ValCtx, named memory resolves in ctx.mems and stack transition is exactly frozen step_sig (copy [i64,i64,i64]->[], fill [i64,i32,i64]->[], init [i64,i32,i32]->[]), 11 face theorems (i32 addresses and unknown indices rejected, extra stack preserved). NEW s1-ext-custom-page-sizes-bulk-validation Stage1CustomPageBulkValidationExtSocket: memory.copy/fill/init validation at page size 1 or 65536, named memory resolves in ctx.mems and stack transition is exactly frozen step_sig [i32,i32,i32]->[], 8 face theorems (impermissible page sizes and i64 addresses rejected). NEW s2-ext-multi-memory-size Stage2MultiMemorySizeExtSocket: memory.size x reports exactly the page count at index x of the declaration-order list (List.get?), unknown index has no result, growing one memory changes only its own reported size, 8 face theorems. Own contracts antt check admitted 0 rejected/0 holes with dual-kernel socket_witness pins (antt-core --kernel both passed); WAST oracles are single-feature wasmtime probes.",
+  "novelty": "New increment is only the 3 sockets above. Carried s1 memory64 validation fixes module validation and size/grow/load/store steps and s2 memory64 copy-fill/init fix run-time bounds, but no socket states the instruction-level bulk stack judgment with i64 addresses and counts in ValCtx. Carried custom-page typing fixes load/store/size/grow typing and s2 custom-page copy-fill/init fix run-time ranges, but no socket states the bulk stack judgment gated on the permitted page sizes. Carried multi-memory grow fixes the per-index grow result and s1 sockets typing/validation, but none states the per-index memory.size report. Three-gate dedup 2026-12-23: brick ids, socket records and rattle signatures absent from credited frontier 30, the union-45 artifact of PR #201 and other open def artifacts (#193/#195/#197/#199), and open/merged def PR titles through #205. Union disclosure: 45 carried definitions are original authors' work included unchanged (custom-page load/store in our own anchored form) so the cumulative package advances 30 -> 48; credit only the 3 new sockets plus union assembly/verification.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/WebAssembly/custom-page-sizes/blob/main/proposals/custom-page-sizes/Overview.md",
+      "relationship": "Load/store bounds scale with declared page size; formalized against frozen mem_byte_width."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/memory64/blob/main/proposals/memory64/Overview.md",
+      "relationship": "Bulk instructions take i64 addresses; formalized against frozen ValCtx/step_sig."
+    },
+    {
+      "reference": "https://github.com/WebAssembly/multi-memory/blob/main/proposals/multi-memory/Overview.md",
+      "relationship": "Indexed memory.size reports that memory's page count; formalized as exact list resolution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/201",
+      "relationship": "Open 45-definition complete union carried byte for byte, authors retained; none of its sockets states these three judgments."
+    }
+  ],
+  "research_direction": "Memory64 bulk validation, custom-page bulk validation, multi-memory size defs",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Scanned credited frontier 30 and open definition PRs through #205 against the 7 W3C proposals. Memory64 had module validation and run-time bulk bounds but no bulk stack judgment; custom-page had typing and run-time bulk ranges but no page-size-gated bulk stack judgment; multi-memory had grow/typing/load-store but no per-index size report. All three new sockets anchor to frozen VerifiedWasmSpec; the 45 existing definitions are unioned from PR #201.",
+    "sources": [
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Custom Page Sizes proposal overview",
+        "reference": "https://github.com/WebAssembly/custom-page-sizes/blob/main/proposals/custom-page-sizes/Overview.md",
+        "relationship": "Fixes page-size-scaled memory bounds formalized here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      },
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Memory64 proposal overview",
+        "reference": "https://github.com/WebAssembly/memory64/blob/main/proposals/memory64/Overview.md",
+        "relationship": "Fixes i64 bulk-memory addressing formalized here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      },
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "title": "Multi-Memory proposal overview",
+        "reference": "https://github.com/WebAssembly/multi-memory/blob/main/proposals/multi-memory/Overview.md",
+        "relationship": "Fixes indexed memory.size semantics formalized here.",
+        "priority_evidence": "Public proposal predates this formalization."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-def-union-48.json",
+    "ratchet": "verified-wasm-def-extensions",
+    "reproduce": "pnp check research/submissions/wasm-def-union-48.json; hosted Open-Mathematics-Check preflight isolates each of the 48 proposals; locally the three new contracts antt check admitted (0 rejected, 0 holes) in a DefProposalCheck pin package with dual-kernel antt-core --kernel both passed."
+  },
+  "dependencies": [
+    {
+      "id": "pr-191-2b32424e245a-0c2d3d8a86bd",
+      "use": "Carry credited metric-27 union forward byte for byte as incumbent frontier.",
+      "importance": "Preserves credited extensions and attribution."
+    },
+    {
+      "id": "pr-184-0441a2cc059c-f73299e44879",
+      "use": "Retain credited metric-12 union inside the package unchanged.",
+      "importance": "Keeps credited extensions intact."
+    },
+    {
+      "id": "pr-177-d6746eef749b-3a287a6aea9b",
+      "use": "Retain credited multi-memory validation inside union unchanged.",
+      "importance": "Keeps credited extension intact."
+    },
+    {
+      "id": "pr-161-5c7b7eb6fc5d-3c0834c15e10",
+      "use": "Retain credited relaxed laneselect unchanged.",
+      "importance": "Keeps credited extension intact."
+    },
+    {
+      "id": "pr-82-7078db8b9ece-2def278a75c5",
+      "use": "Retain credited custom page sizes unchanged.",
+      "importance": "Keeps credited extension intact."
+    },
+    {
+      "id": "pr-32-b311c43e1a2b-c59a6b33750e",
+      "use": "Retain credited tail-call unchanged.",
+      "importance": "Keeps credited extension intact."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x0d6979c704E3DAC45dd459dF5Dc56ab6c18c1Ed2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "muse"
+    },
+    "contributions": "jinlimen956-lgtm and Muse authored s1-ext-memory64-bulk-validation, s1-ext-custom-page-sizes-bulk-validation and s2-ext-multi-memory-size (contracts, witnesses, proofs, WAST oracles) in this submission, and earlier s2-ext-relaxed-dot-add, s2-ext-memory64-init and s1-ext-multi-memory-grow-validation; the other carried definitions are included byte for byte from PR #201 under their original def.json authors with no discovery credit claimed."
+  },
+  "limitations": "Layer-1 definitions only: runtime stubs stay, no implementation claimed. Bulk validation sockets state stack judgments via frozen step_sig, not segment existence or run-time ranges. Multi-memory size models page counts as a list, not allocation."
+}
