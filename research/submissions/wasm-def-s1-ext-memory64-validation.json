@@ -1,0 +1,122 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "Muse"
+    },
+    "contributions": "Lachesis44 and Muse authored the s1-ext-memory64-validation socket (validate/check_type/size/grow/load/store operations, exact proof fields, bound monotonicity, core agreement, oversized/full/beyond/inverted witnesses and eleven i64 typing witnesses) and the memory64 WAST oracle. Lord-Bogdanoff authored the tail-call, custom page-size, extended-const, multi-memory isolation, wide-arithmetic and Stage-2 memory64 bounds proposals, MuncleUscles the relaxed lane-selection proposal, and mimkhan154665-eng the multi-memory validation proposal; their twenty-four files are carried byte for byte with authors retained and no credit is claimed for them.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x5ef81C58221B09FC01F0e0191b7CE8A4a33759F4"
+  },
+  "claim": "This package carries the eight existing Layer-1 extension definitions forward byte for byte with their original authors retained (four credited: tail-call, custom page sizes, relaxed lane selection, multi-memory validation; four open from PRs #83-#86: extended-const, multi-memory isolation, wide arithmetic, memory64 bounds) and adds one new Stage-1 socket, s1-ext-memory64-validation, which is the only new work claimed here. The socket fixes the module-validation judgment for the memory64 proposal against the frozen Core-2.0 VerifiedWasmSpec.Validation.validate_module: the single-memory cap is retained (memory64 widens the address type, it does not change how many memories a module may declare), the memory page bound is raised from 65536 to 2^48 = 281474976710656 pages so a full memory spans 2^64 bytes, and every other conjunct is the frozen one spelled out in the socket's exact_validation proof field (each export satisfies export_valid, resolve_func_sigs succeeds, each function body satisfies validate_func). Five further operations pin i64 addressing as exact equations against frozen vocabulary: check_type decides memory-type well-formedness, proved equal to limits_valid 281474976710656 via a byte-capacity form (page counts times 65536 fit in 2^64), a genuinely different decision procedure; size_step, grow_step, load_step and store_step give the stack signatures of memory.size/grow/load/store with ValType.i64 addresses, each proved equal to the frozen step_sig form under width_valid_for and max_align_log2. A constructive socket_witness inhabits the six-operation record, checked in both AnTT kernels with no axioms. Beyond the witness the contract proves: bound monotonicity (anything limits_valid at 65536 is limits_valid at 2^48, per memory and for the whole memory list); agreement with the frozen validate_module on every module with at most one memory inside the memory32 bound; acceptance of a 65537-page memory that the frozen judgment rejects; acceptance of the full 2^48-page memory with minimum and maximum at the bound; rejection at 2^48+1 pages and of inverted limits; and eleven typing witnesses (size pushes i64 on a polymorphic stack, grow rejects the Core i32 operand shape and the empty stack, load rejects an i32 address, a bad width and an over-wide alignment, store pops value above i64 address in that order and rejects the swapped shape). The WAST oracle declares (memory i64 1 3), uses i64 data offsets, i64 size/grow/load/store, a page-tail flush store, an out-of-bounds trap and growth to the declared maximum followed by -1, plus a second (memory i64 0) module and inverted-limits invalidity; the i64 modules are rejected by strict Core-2.0 wasmtime and accepted with only memory64 enabled. Carrying the eight prior definitions clears the cumulative frontier so the checked package advances verified_def_sockets from 4 to 9; no credit is claimed for the carried work.",
+  "dependencies": [
+    {
+      "id": "pr-177-d6746eef749b-3a287a6aea9b",
+      "importance": "Preserves the fourth credited extension and its attribution; the new socket is the ninth checked component of the cumulative package.",
+      "use": "Carry the credited multi-memory validation definition forward byte for byte as part of the incumbent metric-4 frontier."
+    },
+    {
+      "id": "pr-161-5c7b7eb6fc5d-3c0834c15e10",
+      "importance": "Keeps the third credited extension and its single-feature check intact.",
+      "use": "Carry the credited relaxed lane-selection definition forward byte for byte."
+    },
+    {
+      "id": "pr-82-7078db8b9ece-2def278a75c5",
+      "importance": "Keeps the second credited extension and its attribution intact.",
+      "use": "Retain the custom page-size definition, construction and oracle unchanged."
+    },
+    {
+      "id": "pr-32-b311c43e1a2b-c59a6b33750e",
+      "importance": "Keeps the first credited extension and its attribution intact.",
+      "use": "Retain the tail-call dispatch specification, constructive proof and oracle unchanged."
+    }
+  ],
+  "evidence": {
+    "artifact_path": "research/artifacts/wasm-def-s1-ext-memory64-validation.json",
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-def-extensions",
+    "reproduce": "Run pnp check research/submissions/wasm-def-s1-ext-memory64-validation.json, then hosted preflight on the PR. The verified-wasm-v1 definition checker isolates each of the nine proposals in the artifact. For the new directory use python3 verifier/verify_submission.py --mode def --def-manifest proposals/s1-ext-memory64-validation/def.json. Inspect socket_witness, memory64_core_agreement, oversized_memory64_accepted, full_memory64_accepted, beyond_memory64_rejected and the typing witnesses, and check the assertions in memory64_validation.wast."
+  },
+  "kind": "construction",
+  "limitations": "This is a Layer-1 definition: the runtime stub stays in place and no validator implementation is claimed. Function-body checking inside the judgment is the frozen validate_func, whose instruction typing is still Core i32 addressing; the i64 addressing discipline is pinned separately by the size/grow/load/store step operations rather than by re-typing whole function bodies, and the contract says so explicitly. Imported memories and shared memories are not represented in the frozen WasmModule record and are out of scope. The WAST probe observes validation, size, growth, load/store and trapping through wasmtime; it does not by itself prove the AnTT judgment equivalent to wasmtime on all modules. Four carried definitions (PRs #83-#86) are not yet credited; they are included unchanged, with authors retained, only so the cumulative checked package clears the frontier.",
+  "novelty": "No credited or open definition states the Stage-1 validation judgment for memory64. The nearest neighbours differ in stage, object and obstacle. PR #86 s2-ext-memory64 is the Stage-2 execution side: effective-address containment and grow monotonicity over runtime address arithmetic and the store; this socket never touches the store, it decides which memory64 modules are well-formed and how the four memory instructions type-check with i64 addresses, anchored to limits_valid, step_sig, width_valid_for and max_align_log2 rather than to byte-width semantics. PR #177 s1-ext-multi-memory-validation (now credited) removes the single-memory cap and keeps the 65536-page memory32 bound, a single-operation judgment; this socket keeps the cap, raises the bound to 2^48 and adds check_type plus four i64 addressing steps, and its oversized/full/beyond witnesses (65537 pages accepted, 2^48 accepted, 2^48+1 rejected) are judgments the multi-memory socket cannot make, since 65537 pages is still rejected there. The shared validate skeleton is the frozen conjunct structure both sockets must spell out; the new content is the bound raise with its byte-capacity equivalence proof and the i64 typing classification. Against the other credited definitions there is no overlap: tail-call is control-flow dispatch, custom page sizes varies page size at the memory32 bound, relaxed lane selection is SIMD bit selection.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/WebAssembly/memory64/blob/main/proposals/memory64/Overview.md",
+      "relationship": "The proposal adds 64-bit memories: memory types carry an address type, limits are bounded by 2^48 pages, and memory.size/grow/load/store take i64 addresses. We formalize its module-validation judgment and instruction typing against the frozen VerifiedWasmSpec validation functions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/177",
+      "relationship": "Credited s1-ext-multi-memory-validation carried byte for byte with author mimkhan154665-eng retained. It removes the single-memory cap at the memory32 bound; this socket retains the cap and raises the bound, the complementary change."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/86",
+      "relationship": "Open s2-ext-memory64 (Lord-Bogdanoff) carried byte for byte. Stage-2 effective-address containment and grow semantics; this socket is the Stage-1 validation and typing side of the same proposal, disjoint operations and anchors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/161",
+      "relationship": "Credited relaxed lane-selection definition carried byte for byte, with the credited tail-call (#32) and custom page-size (#82) definitions likewise carried unchanged, original authors retained."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/82",
+      "relationship": "Credited custom page-size definition carried byte for byte; its limits_valid anchoring at a parameterized bound is the precedent instantiated here at 2^48 with i64 typing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/83",
+      "relationship": "Open s2-ext-extended-const (Lord-Bogdanoff) carried byte for byte to clear the cumulative frontier; no credit claimed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/84",
+      "relationship": "Open s2-ext-multi-memory isolation (Lord-Bogdanoff) carried byte for byte; Stage-2 execution isolation, distinct from both validation sockets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/85",
+      "relationship": "Open s2-ext-wide-arithmetic (Lord-Bogdanoff) carried byte for byte to clear the cumulative frontier; no credit claimed."
+    }
+  ],
+  "problem": "verified-wasm",
+  "provenance": {
+    "discovery_basis": "We scanned every credited def-extensions submission (frontier 4: PRs #32, #82, #161, #177), the open definition PRs #83-#86, and the frozen Validation spec. No socket states the memory64 validation judgment: frozen validate_module cannot name a 64-bit memory, since its bound rejects every memory above 65536 pages and its typing takes i32 addresses. Raising exactly the bound to 2^48, retaining the cap, and classifying the four i64 addressing steps against step_sig gives a Stage-1 judgment whose conservativity and strictness witnesses are proved in the contract.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "WebAssembly Community Group"
+        ],
+        "priority_evidence": "The public proposal predates this formalization and fixes the feature being defined.",
+        "reference": "https://github.com/WebAssembly/memory64/blob/main/proposals/memory64/Overview.md",
+        "relationship": "Defines 64-bit memories, the 2^48-page limits bound and i64 addressing; this socket formalizes the resulting validation judgment and instruction typing.",
+        "title": "Memory64 proposal overview"
+      },
+      {
+        "authors": [
+          "mimkhan154665-eng"
+        ],
+        "priority_evidence": "Previously credited in pr-177-d6746eef749b-3a287a6aea9b.",
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/177",
+        "relationship": "Carried byte for byte as part of the credited frontier; the complementary cap-removal change at the memory32 bound.",
+        "title": "Define multi-memory module validation without the single-memory cap"
+      },
+      {
+        "authors": [
+          "MuncleUscles"
+        ],
+        "priority_evidence": "Previously credited in pr-161-5c7b7eb6fc5d-3c0834c15e10.",
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/161",
+        "relationship": "Carry the credited definition forward unchanged.",
+        "title": "Relaxed SIMD lane selection and the three-definition package"
+      },
+      {
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "priority_evidence": "Open PR predating this submission; files preserved exactly.",
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/86",
+        "relationship": "Open Stage-2 memory64 semantics carried byte for byte so the cumulative package clears the frontier; authorship retained, no credit claimed by this submission.",
+        "title": "Layer-1 Build Def s2-ext-memory64: 64-bit effective-address containment"
+      }
+    ]
+  },
+  "research_direction": "Exact conservative Stage-1 validation and i64 typing contract for memory64 modules, for Layer-2 validators to prove against.",
+  "schema_version": 3,
+  "title": "Define memory64 module validation at the 2^48-page bound with i64 addressing typing"
+}
