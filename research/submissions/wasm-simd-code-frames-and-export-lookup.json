@@ -1,0 +1,143 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Verify Wasm code bodies, export lookup and x86 local and stack operations",
+  "claim": "Four implementation sockets cover Wasm code-section framing, function export lookup, local.get/set/tee and the parametric family select, drop, nop and unreachable. The decoder returns relative expression bounds and expanded locals under the selected value-type policy. Lookup on a closed module gives the first matching function row by exact name bytes. The local and parametric lowering contracts relate the emitted bytes and linked fuel/trap routes to the relevant Wasm steps on x86-model.",
+  "novelty": "The code table splits by declared count and carries a cursor through each half. The proof covers failed local runs, declared body sizes, the last delimiter and exhaustion of the section. The new name proof turns the borrowed bytes into an ordered first-match search over actual export descriptors. The local proof follows a linked fuel check into indexed stack transfers, including tee with an unchanged operand pointer. The parametric proof treats the conditional move path, writes back the selected word, and separates the two trap exits of unreachable.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/8",
+      "relationship": "Use StartSection.bytes_next and not_ble to show why local group decoding fails at a bad tag or excess count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/42",
+      "relationship": "Apply LeImmProofs.le32_bytes and drop_prefix to the indexed address and the appended code vector."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/103",
+      "relationship": "Apply X86EncFlow.word_roundtrip to the positive local displacement and ValClassifyAlgebra.decode_encode_val64 to select."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/158",
+      "relationship": "Search the export rows from the existing module decoder and expose a proved byte-wise name comparison shared with the export path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/66",
+      "relationship": "The Prefix byte projection and tuple view used for the count, size and local groups originate here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/110",
+      "relationship": "This introduced LocalRuns, the abstract local-run parser whose budget split and cursor bounds we use via #134."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/94",
+      "relationship": "The local and stack operations use the existing SfiMachine and SfiRun memory access rules for scratch and stack slots. We extend them to support indexed frame addresses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/178",
+      "relationship": "We use the existing ConstMov payload, preservation and scratch push facts to establish writes and unchanged frame words."
+    }
+  ],
+  "research_direction": "Connect validated function bodies and exported indices to the concrete operand stack, local frame and metered instruction images.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/8",
+        "title": "Byte cursor and start-section proofs",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "Use StartSection.bytes_next and not_ble to show why local group decoding fails at a bad tag or excess count.",
+        "priority_evidence": "Credited as pr-8-2ceca27efe4d-c500f3fe97ae before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/42",
+        "title": "Immediate encodings and prefix cancellation",
+        "authors": [
+          "akwayi20"
+        ],
+        "relationship": "Apply LeImmProofs.le32_bytes and drop_prefix to the indexed address and the appended code vector.",
+        "priority_evidence": "Credited as pr-42-2d69fd4a395a-8b3e9156e6a0 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/103",
+        "title": "Encoder and scalar representation algebra",
+        "authors": [
+          "disturbing"
+        ],
+        "relationship": "Apply X86EncFlow.word_roundtrip to the positive local displacement and ValClassifyAlgebra.decode_encode_val64 to select.",
+        "priority_evidence": "Credited as pr-103-6b5a80a777c2-7ae504224ea6 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/pull/158",
+        "title": "Export table representation and decoder",
+        "authors": [
+          "disturbing"
+        ],
+        "relationship": "Search the export rows from the existing module decoder and expose a proved byte-wise name comparison shared with the export path.",
+        "priority_evidence": "Credited as pr-158-cf44c6adbf30-386b374d1ba6 before this submission."
+      }
+    ],
+    "discovery_basis": "We traced the decoder to its validator slices and ABI lookup, and traced all seven operations through the compiler. We separated local rejection from the successful expansion theorem and proved the cursor and extent invariants for the section. Independent native checks compare the changed paths with the previous build. The code reader also compares framing and validation separately, since many correctly bounded expressions should fail validation. This cumulative build retains the 18 SIMD proofs by Mojtabaa09 from #203. We checked the interaction with vector values on pop, including calls and loops with mixed scalar and vector operands."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "ratchet": "verified-wasm-bricks-180",
+    "artifact_path": "research/artifacts/wasm-simd-code-frames-and-export-lookup.json",
+    "reproduce": "Run pnp check research/submissions/wasm-simd-code-frames-and-export-lookup.json and pnp preflight PR_NUMBER --wait. In the extracted tree run python3 verifier/verify_submission.py --mode auto --cumulative-ratchet --metric-backend cachegrind --fuzz-count 10000. Inspect CodeFrame, CodeEntry, LocalReject, CodeSection and ExportLookup alongside the live decoder. Inspect LowerLocals and LowerSelect together with LocalRun and ParametricTick."
+  },
+  "dependencies": [
+    {
+      "id": "pr-8-2ceca27efe4d-c500f3fe97ae",
+      "use": "Use StartSection.bytes_next and not_ble to show why local group decoding fails at a bad tag or excess count.",
+      "importance": "These equations connect cursor movement on the input array with the failure of the local run parser."
+    },
+    {
+      "id": "pr-42-2d69fd4a395a-8b3e9156e6a0",
+      "use": "Apply LeImmProofs.le32_bytes and drop_prefix to the indexed address and the appended code vector.",
+      "importance": "The model must fetch exactly the fresh suffix and use the displacement for the selected local."
+    },
+    {
+      "id": "pr-103-6b5a80a777c2-7ae504224ea6",
+      "use": "Apply X86EncFlow.word_roundtrip to the positive local displacement and ValClassifyAlgebra.decode_encode_val64 to select.",
+      "importance": "The former relates little-endian bytes to the indexed slot. The latter shows the chosen scalar round trips through its encoded word."
+    },
+    {
+      "id": "pr-158-cf44c6adbf30-386b374d1ba6",
+      "use": "Search the export rows from the existing module decoder and expose a proved byte-wise name comparison shared with the export path.",
+      "importance": "The lookup proof needs the exact row order, names, descriptor kinds and original function indices."
+    },
+    {
+      "id": "pr-80-7868b125a147-d320158a9ac2",
+      "use": "Use DivRemProgram.one, DivRemArrive.still_user, DivRemLink.patch_in and the existing step rules for the local and parametric chunks.",
+      "importance": "These rules keep the image and the user-mode hypotheses through conditional execution and the two linked exits of unreachable."
+    },
+    {
+      "id": "pr-134-64b660d52cc8-72843388555d",
+      "use": "Extend the successful LocalSplit.GroupExact reasoning to rejection, then compose it with every bounded body window.",
+      "importance": "Both local type policies, run budgets and the true start of the expression must agree before the validator can borrow that window."
+    },
+    {
+      "id": "pr-166-8b551ba54ce9-27cbb75ca8b8",
+      "use": "Use DataBytes.slice_window and DataFields.view for code framing. Extend FuelMachine and FuelRun and use VStack.push in the charged x86 paths.",
+      "importance": "This supplies the bounded input view and proves the tick and the write into the next operand slot in the actual linked image."
+    },
+    {
+      "id": "pr-223-5db3f2057fad-5255498b38e6",
+      "use": "Apply the ComparisonTick and MeteredComparison contracts to select and retain the cumulative compiler and decoder.",
+      "importance": "These obligations describe the charge before the operand loads and relate its two outcomes to the frozen step."
+    }
+  ],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars directed the work. Codex and subagents wrote the framing, lookup, local and parametric proofs, integrated their callers and developed independent differential tests. Earlier work retains its authorship and royalty chains.",
+    "agent": {
+      "harness": "Codex",
+      "workflow": "Parallel Rattle and AnTT proofs with independent V8 and ABI checks"
+    },
+    "wallet": "0x9749f3ae9865a4723105D4c518696aF6397A6067"
+  },
+  "limitations": "The section proof treats instruction bytes before the last delimiter as opaque. The validator still checks nesting, types and the combined parameter/local budget. Invalid framing may replay local decoding to retain diagnostic order. There is no new aggregate resource bound. The closed-module resolver refuses imports. A public start alias is cross-checked at runtime. The x86 statements assume the specified placement, valid sandbox, registers and frame layout. Select proves its charge and post-pop payload separately. The scalar round trip excludes v128. These are individual instruction and decoder contracts, with no end-to-end or speed claim. A v128 local declaration still defers validation with code -1401. The local lowering theorem assumes a single-word operand."
+}
